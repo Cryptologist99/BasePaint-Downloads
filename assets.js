@@ -43,7 +43,8 @@ window.ASSETS = [
     artists: 63,
     preview: "wallpapers/963-city-pop-sunset/preview-skyline.png",
     files: [
-      { label: "Desktop 4K", note: "Palm, sun and skyline, fills the screen", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-skyline-4k.png", width: 3840, height: 2160, bytes: 44238 }
+      { label: "Desktop 4K", note: "Palm, sun and skyline, fills the screen", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-skyline-4k.png", width: 3840, height: 2160, bytes: 44238 },
+      { label: "Framed 4K", note: "The whole canvas, centred on its own dark colour", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-framed-4k.png", width: 3840, height: 2160, bytes: 51270 }
     ]
   },
   {
