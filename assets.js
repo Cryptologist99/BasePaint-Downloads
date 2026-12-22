@@ -31,8 +31,19 @@ window.ASSETS = [
     preview: "wallpapers/963-city-pop-sunset/preview.png",
     files: [
       { label: "Desktop 4K", note: "Car and skyline, fills the screen", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-4k.png", width: 3840, height: 2160, bytes: 48045 },
-      { label: "Skyline 4K", note: "Palm, sun and skyline, everything above the car", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-skyline-4k.png", width: 3840, height: 2160, bytes: 44238 },
       { label: "Framed 4K", note: "The whole canvas, centred on its own dark colour", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-framed-4k.png", width: 3840, height: 2160, bytes: 51270 }
+    ]
+  },
+  {
+    id: "963-city-pop-skyline",
+    type: "desktop-wallpaper",
+    name: "City Pop Skyline",
+    day: 963,
+    canvas: "City Pop Sunset",
+    artists: 63,
+    preview: "wallpapers/963-city-pop-sunset/preview-skyline.png",
+    files: [
+      { label: "Desktop 4K", note: "Palm, sun and skyline, fills the screen", path: "wallpapers/963-city-pop-sunset/963-city-pop-sunset-desktop-skyline-4k.png", width: 3840, height: 2160, bytes: 44238 }
     ]
   },
   {
