@@ -10,7 +10,6 @@
 //   canvas     the canvas theme/title on BasePaint
 //   artists    number of artists who painted that canvas
 //   preview    1x PNG, shown scaled up with pixelated rendering
-//   palette    colours used (hex), shown as swatches
 //   files      downloads: label, note, path, width, height, bytes
 
 window.ASSET_TYPES = {
@@ -32,11 +31,9 @@ window.ASSETS = [
     canvas: "BasePaint\u2019s Phone Wallpapers II",
     artists: 65,
     preview: "wallpapers/1226-aurora/preview.png",
-    palette: ["#16171A","#4A2824","#1D3D2F","#213B63","#3C4152","#7D4431","#2D6B3C","#32689C","#697387","#B87348","#57A644","#53A6C9","#A4B1C2","#A4D955","#9BE3E8","#FCF7D9"],
     files: [
       { label: "Phone", note: "Fits every current phone", path: "wallpapers/1226-aurora/1226-aurora-phone.png", width: 1651, height: 3328, bytes: 72831 },
-      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1226-aurora/1226-aurora-phone-padded.png", width: 1651, height: 3588, bytes: 68961 },
-      { label: "Small", note: "Lighter file, 1080p phones", path: "wallpapers/1226-aurora/1226-aurora-small.png", width: 1270, height: 2560, bytes: 56736 }
+      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1226-aurora/1226-aurora-phone-padded.png", width: 1651, height: 3588, bytes: 68961 }
     ]
   },
   {
@@ -47,11 +44,9 @@ window.ASSETS = [
     canvas: "BasePaint\u2019s Phone Wallpapers",
     artists: 68,
     preview: "wallpapers/1150-moon-statue/preview.png",
-    palette: ["#2A1B44","#5D3591","#8A59BC","#C86EB7","#6AA8E0","#F38DBC","#8ED870","#89D8F0","#FFBED5","#FFE86F","#FFF7D9"],
     files: [
       { label: "Phone", note: "Fits every current phone", path: "wallpapers/1150-moon-statue/1150-moon-statue-phone.png", width: 1664, height: 3328, bytes: 78950 },
-      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1150-moon-statue/1150-moon-statue-phone-padded.png", width: 1664, height: 3588, bytes: 75235 },
-      { label: "Small", note: "Lighter file, 1080p phones", path: "wallpapers/1150-moon-statue/1150-moon-statue-small.png", width: 1280, height: 2560, bytes: 62418 }
+      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1150-moon-statue/1150-moon-statue-phone-padded.png", width: 1664, height: 3588, bytes: 75235 }
     ]
   },
   {
@@ -62,11 +57,9 @@ window.ASSETS = [
     canvas: "BasePaint\u2019s Phone Wallpapers",
     artists: 68,
     preview: "wallpapers/1150-icon-grid/preview.png",
-    palette: ["#2A1B44","#5D3591","#8A59BC","#6AA8E0","#F38DBC","#8ED870","#89D8F0","#FFE86F"],
     files: [
       { label: "Phone", note: "Fits every current phone", path: "wallpapers/1150-icon-grid/1150-icon-grid-phone.png", width: 1664, height: 3328, bytes: 46433 },
-      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1150-icon-grid/1150-icon-grid-phone-padded.png", width: 1664, height: 3588, bytes: 44892 },
-      { label: "Small", note: "Lighter file, 1080p phones", path: "wallpapers/1150-icon-grid/1150-icon-grid-small.png", width: 1280, height: 2560, bytes: 32549 }
+      { label: "Phone + padding", note: "Extra room top and bottom, for phones that zoom in (e.g. Pixel)", path: "wallpapers/1150-icon-grid/1150-icon-grid-phone-padded.png", width: 1664, height: 3588, bytes: 44892 }
     ]
   }
 ];

@@ -12,7 +12,7 @@ It's a static site with no build step. Open `index.html` locally, or serve the f
 
 ## Adding wallpapers
 
-1. Put the files in `wallpapers/<slug>/`: a 1x `preview.png`, plus the downloads (for example `<slug>-phone.png`, `<slug>-phone-padded.png` and `<slug>-small.png`).
+1. Put the files in `wallpapers/<slug>/`: a 1x `preview.png`, plus the downloads (for example `<slug>-phone.png` and `<slug>-phone-padded.png`). The first file listed is the one the card's Download button gives.
 2. Add an entry to `window.ASSETS` in `assets.js`.
 
 Scale pixel art by whole numbers with nearest-neighbour (in Aseprite, Sprite Size with an exact pixel height) and save it as PNG.

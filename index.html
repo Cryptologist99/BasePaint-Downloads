@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BasePaint Downloads</title>
-<meta name="claude:search" content="A gallery of free CC0 pixel-art downloads cut from BasePaint community canvases, starting with phone wallpapers. Visitors browse tall phone-shaped previews, open one to pick a download size and copy its colour palette. Dark navy page with a blue header and yellow accents, in a monospace font.">
+<meta name="claude:search" content="A gallery of free CC0 pixel-art downloads cut from BasePaint community canvases, starting with phone wallpapers. Visitors browse tall phone-shaped previews, download one straight from its card, or open it for more sizes and its source canvas. Dark navy page with a blue header and yellow accents, in a monospace font.">
 <meta name="description" content="Free CC0 wallpapers, emoji and game assets cut from BasePaint community canvases.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,11 +102,20 @@
         text-decoration: none;
         font-family: inherit;
         text-align: left;
-        cursor: pointer;
         transition: all 0.2s;
         width: 100%;
     }
-    .card:hover, .card:focus-visible { border-color: #fde047; transform: translateY(-2px); outline: none; }
+    .card:hover, .card:focus-within { border-color: #fde047; transform: translateY(-2px); }
+    .card-open { display: block; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .card-open:focus-visible { outline: 2px solid #fde047; outline-offset: 4px; border-radius: 6px; }
+    .card-dl {
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        margin-top: 10px; min-height: 40px; border-radius: 4px;
+        background: #fde047; color: #1E2735; text-decoration: none; font-weight: bold; font-size: 13px;
+        transition: background 0.2s;
+    }
+    .card-dl:hover { background: #facc15; color: #1E2735; }
+    .card-dl small { font-weight: 400; opacity: 0.75; }
     .frame {
         background: #141A24;
         border-radius: 8px;
@@ -175,16 +184,6 @@
     .download small { font-weight: 400; display: block; font-size: 12px; }
     .download .size { font-size: 12px; white-space: nowrap; }
 
-    .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-    .swatch {
-        width: 28px; height: 28px;
-        border-radius: 4px;
-        border: 1px solid #555;
-        cursor: pointer;
-        padding: 0;
-    }
-    .swatch:hover, .swatch:focus-visible { outline: 2px solid #fde047; outline-offset: 1px; }
-    .copied { color: #fde047; font-size: 12px; min-height: 18px; margin-top: 4px; }
 
     .note { color: #aaa; font-size: 12px; margin: 14px 0 0; }
     .close {
@@ -247,9 +246,6 @@
             <div class="label">Download</div>
             <div class="downloads" id="detail-downloads"></div>
             <p class="note" id="detail-tip"></p>
-            <div class="label">Palette <span style="text-transform:none;letter-spacing:0">&mdash; click to copy</span></div>
-            <div class="swatches" id="detail-palette"></div>
-            <div class="copied" id="copied" aria-live="polite"></div>
         </div>
     </div>
 </dialog>
@@ -292,12 +288,15 @@
             return;
         }
         gridEl.innerHTML = list.map(a => `
-            <button class="card" data-id="${esc(a.id)}" aria-label="${esc(a.name)}, day ${a.day}">
-                <div class="frame"><img class="pixel" src="${esc(a.preview)}" alt="" loading="lazy"></div>
-                <p class="card-name">${esc(a.name)}</p>
-                <p class="card-meta">Day ${a.day} &middot; ${a.artists} artists</p>
-            </button>`).join('');
-        gridEl.querySelectorAll('.card').forEach(c =>
+            <div class="card">
+                <button class="card-open" data-id="${esc(a.id)}" aria-label="${esc(a.name)}, day ${a.day}: more options">
+                    <div class="frame"><img class="pixel" src="${esc(a.preview)}" alt="" loading="lazy"></div>
+                    <p class="card-name">${esc(a.name)}</p>
+                    <p class="card-meta">Day ${a.day} &middot; ${a.artists} artists</p>
+                </button>
+                <a class="card-dl download" href="${esc(a.files[0].path)}" download aria-label="Download ${esc(a.name)}">Download <small>${kb(a.files[0].bytes)}</small></a>
+            </div>`).join('');
+        gridEl.querySelectorAll('.card-open').forEach(c =>
             c.addEventListener('click', () => { location.hash = c.dataset.id; }));
     }
 
@@ -319,15 +318,6 @@
         document.getElementById('detail-tip').textContent = isPhone
             ? 'On iPhone: tap Download, then Share \u2192 Save Image, and set it from Photos. Phones trim the edges slightly to fit the screen.'
             : '';
-        const pal = document.getElementById('detail-palette');
-        pal.innerHTML = a.palette.map(h =>
-            `<button class="swatch" style="background:${esc(h)}" data-hex="${esc(h)}" title="${esc(h)}" aria-label="Copy ${esc(h)}"></button>`).join('');
-        pal.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => {
-            const hex = s.dataset.hex;
-            const done = () => { document.getElementById('copied').textContent = 'Copied ' + hex; };
-            if (navigator.clipboard) navigator.clipboard.writeText(hex).then(done, done); else done();
-        }));
-        document.getElementById('copied').textContent = '';
         if (!dialog.open) dialog.showModal();
     }
 
@@ -346,12 +336,14 @@
     // In the Claude preview, downloads go through the viewer's save prompt; on a normal host the links just work.
     let dl = null;
     (async () => { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {} })();
-    document.getElementById('detail-downloads').addEventListener('click', async (e) => {
+    const viaPrompt = async (e) => {
         const a = e.target.closest('a.download');
         if (!a || !dl) return;
         e.preventDefault();
         try { const blob = await (await fetch(a.getAttribute('href'))).blob(); await dl.save({ filename: a.getAttribute('href').split('/').pop(), data: blob }); } catch (err) {}
-    });
+    };
+    document.getElementById('detail-downloads').addEventListener('click', viaPrompt);
+    gridEl.addEventListener('click', viaPrompt);
 
     currentType = Object.keys(types).find(k => countOf(k) > 0) || Object.keys(types)[0];
     renderTabs();
