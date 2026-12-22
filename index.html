@@ -172,6 +172,10 @@
     .detail { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 24px; padding: 20px; }
     .detail .frame { border: 2px solid #555; }
     .frame.wide { aspect-ratio: 16 / 9; }
+    .frame.square { aspect-ratio: 1 / 1; }
+    .grid.square { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+    .detail.square { grid-template-columns: minmax(0, 340px) 1fr; }
+    .detail.square .frame { max-width: none; }
     .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
     .detail.wide { grid-template-columns: 1fr; }
     .detail.wide .frame { max-width: none; }
@@ -287,6 +291,8 @@
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const kb = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
     const isWide = (t) => t === 'desktop-wallpaper';
+    const isSquare = (t) => t === 'game';
+    const shape = (t) => isWide(t) ? 'wide' : isSquare(t) ? 'square' : '';
     const countOf = (t) => assets.filter(a => a.type === t).length;
 
     // Tabs: types with assets first, empty ones shown as "soon"
@@ -314,14 +320,16 @@
             return;
         }
         gridEl.classList.toggle('wide', isWide(currentType));
+        gridEl.classList.toggle('square', isSquare(currentType));
         const bar = document.getElementById('gridbar');
         bar.hidden = false;
         document.getElementById('all').textContent = `Download all ${list.length}`;
+        document.querySelector('#gridbar .hint').textContent = isSquare(currentType) ? 'Click a tileset for all the formats: game engines, textures and separate tiles.' : 'Click a wallpaper for more download options.';
         document.getElementById('all-padded').hidden = !list.some(a => a.files.some(f => /padded/i.test(f.path)));
         gridEl.innerHTML = list.map(a => `
             <div class="card">
                 <button class="card-open" data-id="${esc(a.id)}" aria-label="${esc(a.name)}, day ${a.day}: more options">
-                    <div class="frame ${isWide(a.type) ? 'wide' : ''}"><img class="pixel" src="${esc(a.preview)}" alt="" loading="lazy"></div>
+                    <div class="frame ${shape(a.type)}"><img class="pixel" src="${esc(a.preview)}" alt="" loading="lazy"></div>
                     <p class="card-name">${esc(a.name)}</p>
                     <p class="card-meta">Day ${a.day} &middot; ${a.artists} artists</p>
                 </button>
@@ -335,8 +343,10 @@
         const a = assets.find(x => x.id === id);
         if (!a) { if (dialog.open) dialog.close(); return; }
         if (a.type !== currentType) { currentType = a.type; renderTabs(); renderGrid(); }
-        document.getElementById('detail-box').classList.toggle('wide', isWide(a.type));
-        document.getElementById('detail-frame').classList.toggle('wide', isWide(a.type));
+        ['wide', 'square'].forEach(k => {
+            document.getElementById('detail-box').classList.toggle(k, shape(a.type) === k);
+            document.getElementById('detail-frame').classList.toggle(k, shape(a.type) === k);
+        });
         document.getElementById('detail-img').src = a.preview;
         document.getElementById('detail-img').alt = a.name;
         document.getElementById('detail-title').textContent = a.name;
@@ -345,10 +355,10 @@
         document.getElementById('detail-downloads').innerHTML = a.files.map(f => `
             <a class="download" href="${esc(f.path)}" download>
                 <span>${esc(f.label)}<small>${esc(f.note)}</small></span>
-                <span class="size">${f.width}&times;${f.height} PNG &middot; ${kb(f.bytes)}</span>
+                <span class="size">${f.kind === 'ZIP' ? 'ZIP' : f.width + '&times;' + f.height + ' PNG'} &middot; ${kb(f.bytes)}</span>
             </a>`).join('');
         const isPhone = a.type === 'phone-wallpaper';
-        document.getElementById('detail-tip').textContent = isPhone
+        document.getElementById('detail-tip').textContent = a.tip ? a.tip : isPhone
             ? 'On iPhone: tap Download, then Share \u2192 Save Image, and set it from Photos. Phones trim the edges slightly to fit the screen.'
             : isWide(a.type)
             ? 'On Windows: right-click the file \u2192 Set as desktop background. On a Mac: right-click it in Finder \u2192 Set Desktop Picture. 4K files scale down cleanly to any smaller screen.'

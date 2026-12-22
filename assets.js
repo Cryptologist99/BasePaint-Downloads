@@ -22,6 +22,22 @@ window.ASSET_TYPES = {
 
 window.ASSETS = [
   {
+    id: "673-tiles",
+    type: "game",
+    name: "Tile Sampler",
+    day: 673,
+    canvas: "2D Tilesets",
+    artists: 114,
+    preview: "tiles/673/preview.png",
+    tip: "64 tiles, 32\u00d732 px: 49 repeat seamlessly, 10 are edge tiles (ground surfaces, water lines) that repeat side to side, and 5 are one-offs. In game engines, import the tileset with a 32\u00d732 grid and nearest-neighbour filtering. In Tiled, add the .tsx as an external tileset; the zip includes an example map.",
+    files: [
+      { label: "Tileset for game engines", note: "PNG + Tiled .tsx + example map (zip)", path: "tiles/673/basepaint-673-tiled.zip", width: 256, height: 256, bytes: 63822, kind: "ZIP" },
+      { label: "Seamless textures", note: "64 separate tiles at 256px, for backgrounds and 3D (zip)", path: "tiles/673/basepaint-673-tiles-256px.zip", width: 256, height: 256, bytes: 86184, kind: "ZIP" },
+      { label: "Separate tiles, original size", note: "64 tiles at 32px (zip)", path: "tiles/673/basepaint-673-tiles-32px.zip", width: 32, height: 32, bytes: 47235, kind: "ZIP" },
+      { label: "Tileset image 4\u00d7", note: "The whole sheet, 1024px", path: "tiles/673/basepaint-673-tileset-4x.png", width: 1024, height: 1024, bytes: 59913 }
+    ]
+  },
+  {
     id: "963-city-pop-sunset",
     type: "desktop-wallpaper",
     name: "City Pop Sunset",
