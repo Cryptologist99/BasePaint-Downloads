@@ -68,11 +68,12 @@
 <section class="bar">
     <div class="bar-in">
         <label class="search"><span aria-hidden="true">&#9906;</span><input id="q" type="search" placeholder="Search pepe, cat, flag, gm&hellip;" aria-label="Search emoji" autocomplete="off"></label>
+        <select id="canvas" aria-label="Canvas"></select>
         <select id="size" aria-label="Download size">
             <option value="128">Discord &amp; Slack &middot; 128px</option>
             <option value="100">Telegram emoji &middot; 100px</option>
             <option value="512">Sticker &middot; 512px</option>
-            <option value="1">Original pixels &middot; 1&times;</option>
+            <option value="1" id="opt-orig">Original size</option>
         </select>
         <button class="btn" id="zip">Download all</button>
     </div>
@@ -155,7 +156,7 @@ const SIZES = [
     { v: 128, label: 'Discord & Slack', note: '128px', slug: 'discord-slack-128' },
     { v: 100, label: 'Telegram emoji', note: '100px', slug: 'telegram-100' },
     { v: 512, label: 'Sticker', note: '512px', slug: 'sticker-512' },
-    { v: 1, label: 'Original', note: '1\u00d7 pixels', slug: 'original-1x' }
+    { v: 1, label: 'Original size', note: 'px', slug: 'original' }
 ];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,7 +164,10 @@ const pad = (n) => String(n).padStart(3, '0');
 const src = (e) => `emoji/${e.day}/${pad(e.n)}.png`;
 const key = (e) => e.day + '-' + e.n;
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-let pack = '', query = '', cur = null;
+let pack = '', query = '', day = '', cur = null;
+const packsOf = (e) => e.packs || (e.pack ? [e.pack] : []);
+const origSize = (e) => (SOURCES[e.day] && SOURCES[e.day].size) || 20;
+const sizeNote = (z, e) => z.v === 1 ? origSize(e) + 'px' : z.note;
 
 // ---- rendering at a chosen size: whole-number nearest-neighbour scale, centred on a square
 const bitmaps = {};
@@ -200,16 +204,17 @@ function say(t) { $('status').textContent = t; }
 
 // ---- filtering
 function matches(e) {
-    if (pack && e.pack !== pack) return false;
+    if (pack && !packsOf(e).includes(pack)) return false;
+    if (day && String(e.day) !== day) return false;
     if (!query) return true;
-    const hay = (e.name.replace(/_/g, ' ') + ' ' + e.name + ' ' + e.pack + ' ' + e.day).toLowerCase();
+    const hay = (e.name.replace(/_/g, ' ') + ' ' + e.name + ' ' + packsOf(e).join(' ') + ' ' + e.day).toLowerCase();
     return query.split(/\s+/).every(w => hay.includes(w));
 }
 const shown = () => ALL.filter(matches);
 
 function renderPacks() {
-    const count = (p) => ALL.filter(e => e.pack === p && (!query || matchesQuery(e))).length;
-    const all = ALL.filter(e => !query || matchesQuery(e)).length;
+    const count = (p) => ALL.filter(e => packsOf(e).includes(p) && matchesQuery(e)).length;
+    const all = ALL.filter(e => matchesQuery(e)).length;
     $('packs').innerHTML = `<button class="chip" data-p="" aria-pressed="${!pack}">All<small>${all}</small></button>`
         + PACKS.map(p => `<button class="chip" data-p="${esc(p)}" aria-pressed="${pack === p}">${esc(p)}<small>${count(p)}</small></button>`).join('');
     $('packs').querySelectorAll('.chip').forEach(b => b.onclick = () => { pack = b.dataset.p; renderAll(); });
@@ -223,7 +228,7 @@ function renderGrid() {
     ).join('') : '<p class="none">No emoji match that search.</p>';
     $('grid').querySelectorAll('.tile').forEach(t => t.onclick = () => select(ALL.find(e => key(e) === t.dataset.k), true));
     const n = list.length;
-    $('zip').textContent = pack && !query ? `Download ${pack} pack (${n})` : query || pack ? `Download these ${n}` : `Download all ${n}`;
+    $('zip').textContent = pack && !query ? `Download ${pack} pack (${n})` : query || pack || day ? `Download these ${n}` : `Download all ${n}`;
     $('zip').disabled = !n;
 }
 function renderAll() { renderPacks(); renderGrid(); }
@@ -235,11 +240,12 @@ async function select(e, open) {
     const t = document.querySelector(`.tile[data-k="${key(e)}"]`); if (t) t.classList.add('sel');
     const s = SOURCES[e.day] || {};
     $('p-name').textContent = ':' + e.name + ':';
-    $('p-meta').innerHTML = `${esc(e.pack)} &middot; from <a href="https://basepaint.xyz/canvas/${e.day}" target="_blank" rel="noopener">Day ${e.day}${s.title ? ': ' + esc(s.title) : ''} &#8599;</a>${s.artists ? ', painted by ' + s.artists + ' artists' : ''}`;
+    $('p-meta').innerHTML = `${packsOf(e).map(esc).join(', ')} &middot; from <a href="https://basepaint.xyz/canvas/${e.day}" target="_blank" rel="noopener">Day ${e.day}${s.title ? ': ' + esc(s.title) : ''} &#8599;</a>${s.artists ? ', painted by ' + s.artists + ' artists' : ''}`;
     $('p-b1').src = $('p-b2').src = src(e);
-    $('p-sizes').innerHTML = SIZES.map(z => `<button data-v="${z.v}"><b>${z.label}</b>${z.note} PNG</button>`).join('');
+    $('p-sizes').innerHTML = SIZES.map(z => `<button data-v="${z.v}"><b>${z.label}</b>${sizeNote(z, e)} PNG</button>`).join('');
     $('p-sizes').querySelectorAll('button').forEach(b => b.onclick = () => downloadOne(+b.dataset.v));
     if (open) $('panel').classList.add('open');
+    copyLabel();
     const c = await render(e, 128);
     if (cur === e) { const u = c.toDataURL(); ['p-c', 'p-r', 'p-j'].forEach(id => $(id).src = u); }
 }
@@ -267,7 +273,7 @@ $('p-code').onclick = async () => {
     try { await navigator.clipboard.writeText(':' + cur.name + ':'); say(`Copied :${cur.name}:`); }
     catch (e) { say('Copy was blocked.'); }
 };
-const copyLabel = () => { const z = SIZES.find(x => x.v === +$('size').value); $('p-copy').textContent = 'Copy image \u00b7 ' + z.note.replace(' pixels', ''); };
+const copyLabel = () => { const z = SIZES.find(x => x.v === +$('size').value); $('p-copy').textContent = 'Copy image \u00b7 ' + (cur ? sizeNote(z, cur) : z.note); };
 $('size').addEventListener('change', copyLabel); copyLabel();
 $('close').onclick = () => $('panel').classList.remove('open');
 
@@ -291,7 +297,7 @@ $('zip').onclick = async () => {
             + days.map(d => `  Day ${d}${SOURCES[d] ? ': ' + SOURCES[d].title : ''} - https://basepaint.xyz/canvas/${d}`).join('\n') + '\n');
         btn.textContent = 'Zipping\u2026';
         const blob = await zip.generateAsync({ type: 'blob' });
-        const what = pack && !query ? slugify(pack) : query ? 'search-' + slugify(query) : 'all';
+        const what = [day ? 'day-' + day : '', pack ? slugify(pack) : '', query ? 'search-' + slugify(query) : ''].filter(Boolean).join('-') || 'all';
         if (await saveFile(`basepaint-emoji-${what}-${z.slug}.zip`, blob)) say(`Saved ${list.length} emoji (${z.label}).`);
     } catch (e) { say('Something went wrong making the zip.'); }
     btn.disabled = false; btn.textContent = label;
@@ -304,6 +310,12 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') $('panel').classList.remove('open');
 });
 
+const days = [...new Set(ALL.map(e => e.day))].sort((a, b) => b - a);
+$('canvas').innerHTML = `<option value="">All canvases (${days.length})</option>` + days.map(d =>
+    `<option value="${d}">Day ${d}${SOURCES[d] ? ': ' + esc(SOURCES[d].title) : ''} (${ALL.filter(e => e.day === d).length})</option>`).join('');
+$('canvas').onchange = (e) => { day = e.target.value; renderAll(); };
+const sizes = [...new Set(ALL.map(origSize))].sort((a, b) => a - b);
+$('opt-orig').textContent = 'Original size \u00b7 ' + (sizes.length > 1 ? sizes[0] + '\u2013' + sizes[sizes.length - 1] : sizes[0]) + 'px';
 $('count').textContent = ALL.length;
 renderAll();
 select(ALL[0], false);

@@ -21,7 +21,7 @@ Scale pixel art by whole numbers with nearest-neighbour (in Aseprite, Sprite Siz
 
 1. Slice a canvas: `python tools/slice_emoji.py BasePaint_Day_NNNN.png` (needs `pip install pillow numpy`).
 2. Copy the `1x/` output to `emoji/NNNN/`, renaming `emoji_001.png` to `001.png` and so on.
-3. In `emoji.js`, add the canvas to `EMOJI_SOURCES` and one row per emoji to `EMOJI`.
+3. In `emoji.js`, add the canvas to `EMOJI_SOURCES` (title, number of artists, and `size`, the pixel size of its 1x files), then one row per emoji to `EMOJI`, for example `{day:1078,n:13,name:"pepe_cap",packs:["Pepe","Faces"]}`. An emoji can be in as many packs as you like.
 
 The emoji page builds every size (128, 100, 512, 1x) and every zip in the visitor's browser from the 1x files, so nothing else needs to be generated.
 

@@ -223,8 +223,8 @@ def main():
                     names[num] = n
                 if (row.get("keep") or "").strip().lower() == "no":
                     skip.add(num)
-                if (row.get("pack") or "").strip():
-                    packs[num] = row["pack"].strip()
+                if (row.get("pack") or "").strip():   # one or more packs, separated by |
+                    packs[num] = [p.strip() for p in row["pack"].split("|") if p.strip()]
         print(f"Using {len(names)} names from {args.names}, skipping {len(skip)}")
 
     keep_idx = [i for i in range(1, len(items) + 1) if i not in skip]
@@ -259,9 +259,9 @@ def main():
             for name in filenames:
                 z.write(os.path.join(d, name + ".png"), name + ".png")
         if args.by_pack and packs:
-            for pack in sorted(set(packs.get(n, "Other") for n in nums)):
+            for pack in sorted({p for n in nums for p in packs.get(n, ["Other"])}):
                 slug = re.sub(r"[^a-z0-9]+", "-", pack.lower()).strip("-")
-                members = [f for f, n in zip(filenames, nums) if packs.get(n, "Other") == pack]
+                members = [f for f, n in zip(filenames, nums) if pack in packs.get(n, ["Other"])]
                 with zipfile.ZipFile(os.path.join(out, f"{folder}-{slug}.zip"), "w", zipfile.ZIP_DEFLATED) as z:
                     for name in members:
                         z.write(os.path.join(d, name + ".png"), name + ".png")
