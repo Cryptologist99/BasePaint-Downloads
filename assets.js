@@ -16,10 +16,8 @@ window.ASSET_TYPES = {
   "phone-wallpaper":   { label: "Phone wallpapers" },
   "desktop-wallpaper": { label: "Desktop wallpapers" },
   "emoji":             { label: "Emoji & stickers", href: "emoji.html", count: 144 },
-  "avatar":            { label: "Avatars" },
   "game":              { label: "Game assets" },
-  "font":              { label: "Fonts" },
-  "print":             { label: "Posters & print" }
+  "font":              { label: "Fonts" }
 };
 
 window.ASSETS = [

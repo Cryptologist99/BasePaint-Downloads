@@ -139,6 +139,15 @@
     .card-name { margin: 10px 0 0; font-weight: bold; color: #fde047; }
     .card-meta { margin: 0; color: #aaa; font-size: 12px; }
 
+    .gridbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: -8px 0 16px; }
+    .hint { margin: 0; color: #ccc; }
+    .all { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-all { background: #fde047; color: #1E2735; border: 2px solid #fde047; border-radius: 4px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: bold; cursor: pointer; min-height: 40px; transition: all 0.2s; }
+    .btn-all:hover { background: #facc15; border-color: #facc15; }
+    .btn-all.ghost { background: transparent; color: #fde047; }
+    .btn-all.ghost:hover { background: #283447; }
+    .btn-all:disabled { opacity: 0.6; cursor: wait; }
+    .status { color: #aaa; font-size: 12px; min-height: 18px; margin: -10px 0 8px; }
     .empty {
         background: #283447;
         border: 2px dashed #555;
@@ -229,6 +238,14 @@
     </section>
 
     <nav class="tabs" id="tabs" aria-label="Asset types"></nav>
+    <div class="gridbar" id="gridbar" hidden>
+        <p class="hint">Click a wallpaper for more download options.</p>
+        <div class="all">
+            <button class="btn-all" id="all">Download all</button>
+            <button class="btn-all ghost" id="all-padded">All with padding</button>
+        </div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
     <section class="grid" id="grid" aria-live="polite"></section>
 </main>
 
@@ -250,6 +267,7 @@
     </div>
 </dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="assets.js"></script>
 <script>
 (function () {
@@ -284,9 +302,14 @@
     function renderGrid() {
         const list = assets.filter(a => a.type === currentType);
         if (!list.length) {
+            document.getElementById('gridbar').hidden = true;
             gridEl.innerHTML = '<div class="empty">Nothing here yet.</div>';
             return;
         }
+        const bar = document.getElementById('gridbar');
+        bar.hidden = false;
+        document.getElementById('all').textContent = `Download all ${list.length}`;
+        document.getElementById('all-padded').hidden = !list.some(a => a.files.some(f => /padded/i.test(f.path)));
         gridEl.innerHTML = list.map(a => `
             <div class="card">
                 <button class="card-open" data-id="${esc(a.id)}" aria-label="${esc(a.name)}, day ${a.day}: more options">
@@ -344,6 +367,38 @@
     };
     document.getElementById('detail-downloads').addEventListener('click', viaPrompt);
     gridEl.addEventListener('click', viaPrompt);
+
+    // Download all: zip every wallpaper of this type (main files, or the padded ones)
+    async function saveBlob(name, blob) {
+        if (dl) { try { await dl.save({ filename: name, data: blob }); return true; } catch (e) { return false; } }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        return true;
+    }
+    async function downloadAll(padded) {
+        const status = document.getElementById('status');
+        if (!window.JSZip) { status.textContent = 'The zip tool did not load. Check your connection and reload.'; return; }
+        const list = assets.filter(a => a.type === currentType);
+        const btns = [document.getElementById('all'), document.getElementById('all-padded')];
+        btns.forEach(b => b.disabled = true);
+        try {
+            const zip = new JSZip();
+            for (let i = 0; i < list.length; i++) {
+                const a = list[i];
+                const f = (padded && a.files.find(x => /padded/i.test(x.path))) || a.files[0];
+                status.textContent = `Packing ${i + 1}/${list.length}\u2026`;
+                zip.file(f.path.split('/').pop(), await (await fetch(f.path)).blob());
+            }
+            zip.file('LICENSE.txt', 'Painted by the BasePaint community (https://basepaint.xyz), released under CC0 1.0:\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\nUse them for anything. Credit is appreciated, never required.\n\n'
+                + list.map(a => `${a.name}: Day ${a.day}, https://basepaint.xyz/canvas/${a.day}`).join('\n') + '\n');
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const name = `basepaint-${currentType}s${padded ? '-padded' : ''}.zip`;
+            status.textContent = (await saveBlob(name, blob)) ? `Saved ${list.length} wallpapers.` : 'Download cancelled.';
+        } catch (e) { status.textContent = 'Something went wrong making the zip.'; }
+        btns.forEach(b => b.disabled = false);
+    }
+    document.getElementById('all').addEventListener('click', () => downloadAll(false));
+    document.getElementById('all-padded').addEventListener('click', () => downloadAll(true));
 
     currentType = Object.keys(types).find(k => countOf(k) > 0) || Object.keys(types)[0];
     renderTabs();
