@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BasePaint Downloads</title>
+<meta name="claude:search" content="A gallery of free CC0 pixel-art downloads cut from BasePaint community canvases, starting with phone wallpapers. Visitors browse tall phone-shaped previews, open one to pick a download size and copy its colour palette. Dark navy page with a blue header and yellow accents, in a monospace font.">
+<meta name="description" content="Free CC0 wallpapers, emoji and game assets cut from BasePaint community canvases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding-top: 58px;
+        background: #1E2735;
+        color: #eee;
+        font-family: 'Roboto Mono', 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    a { color: #fde047; }
+    a:hover { color: #facc15; }
+
+    /* Persistent header (from the BasePaint World style guide) */
+    .site-header {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        background: #073eb1;
+        border-bottom: 2px solid #fde047;
+        font-family: 'Roboto Mono', 'Courier New', monospace;
+        font-size: 13px;
+        z-index: 1500;
+        box-sizing: border-box;
+    }
+    .site-header-brand {
+        color: #ffffff;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+    .site-header-brand:hover { color: #fde047; }
+    .site-header-link { color: #fde047; text-decoration: none; font-weight: bold; }
+    .site-header-link:hover, .site-header-link[aria-current] { color: #ffffff; }
+    .site-header-links { display: flex; align-items: center; gap: 16px; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 60px; }
+
+    .intro { margin: 12px 0 24px; }
+    h1 { color: #fde047; font-size: 32px; margin: 0 0 8px; line-height: 1.2; }
+    .intro p { margin: 0; color: #ccc; max-width: 640px; }
+    .cc0 {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 0 6px;
+        border: 1px solid #fde047;
+        border-radius: 4px;
+        color: #fde047;
+        font-weight: bold;
+        font-size: 12px;
+    }
+
+    /* Type tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tab {
+        background: #283447;
+        color: #eee;
+        border: 2px solid #283447;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: bold;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .tab:hover:not(:disabled) { border-color: #fde047; }
+    .tab[aria-pressed="true"] { background: #fde047; color: #1E2735; border-color: #fde047; }
+    .tab:disabled { color: #888; cursor: not-allowed; }
+    .tab .count { font-weight: 400; opacity: 0.8; margin-left: 4px; }
+
+    /* Gallery */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 20px;
+    }
+    .card {
+        display: block;
+        background: #283447;
+        border: 2px solid #283447;
+        border-radius: 8px;
+        padding: 10px;
+        color: inherit;
+        text-decoration: none;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s;
+        width: 100%;
+    }
+    .card:hover, .card:focus-visible { border-color: #fde047; transform: translateY(-2px); outline: none; }
+    .frame {
+        background: #141A24;
+        border-radius: 8px;
+        overflow: hidden;
+        aspect-ratio: 9 / 19.5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .pixel {
+        image-rendering: pixelated;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: crisp-edges;
+    }
+    .card-name { margin: 10px 0 0; font-weight: bold; color: #fde047; }
+    .card-meta { margin: 0; color: #aaa; font-size: 12px; }
+
+    .empty {
+        background: #283447;
+        border: 2px dashed #555;
+        border-radius: 8px;
+        padding: 32px;
+        text-align: center;
+        color: #aaa;
+    }
+
+    /* Detail dialog */
+    dialog {
+        padding: 0;
+        border: 2px solid #fde047;
+        border-radius: 8px;
+        background: #1E2735;
+        color: #eee;
+        width: min(860px, calc(100vw - 24px));
+        max-height: calc(100vh - 60px);
+        margin-top: 50px;
+    }
+    dialog::backdrop { background: rgba(10, 14, 20, 0.8); }
+    .detail { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 24px; padding: 20px; }
+    .detail .frame { border: 2px solid #555; }
+    .detail-info h2 { color: #fde047; font-size: 24px; margin: 0 0 4px; line-height: 1.2; }
+    .detail-canvas { margin: 0 0 16px; color: #ccc; font-size: 13px; }
+    .label { color: #aaa; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 8px; }
+
+    .downloads { display: flex; flex-direction: column; gap: 10px; }
+    .download {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #fde047;
+        color: #1E2735;
+        text-decoration: none;
+        padding: 12px 16px;
+        border-radius: 4px;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+    .download:hover { background: #facc15; color: #1E2735; transform: translateY(-2px); }
+    .download small { font-weight: 400; display: block; font-size: 12px; }
+    .download .size { font-size: 12px; white-space: nowrap; }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+    .swatch {
+        width: 28px; height: 28px;
+        border-radius: 4px;
+        border: 1px solid #555;
+        cursor: pointer;
+        padding: 0;
+    }
+    .swatch:hover, .swatch:focus-visible { outline: 2px solid #fde047; outline-offset: 1px; }
+    .copied { color: #fde047; font-size: 12px; min-height: 18px; margin-top: 4px; }
+
+    .note { color: #aaa; font-size: 12px; margin: 14px 0 0; }
+    .close {
+        position: absolute;
+        top: 8px; right: 8px;
+        background: #283447;
+        color: #fde047;
+        border: none;
+        width: 32px; height: 32px;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close:hover { background: #fde047; color: #1E2735; }
+
+    footer { color: #aaa; font-size: 12px; text-align: center; padding: 20px; border-top: 1px solid #283447; }
+
+    @media (max-width: 640px) {
+        h1 { font-size: 24px; }
+        .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .detail { grid-template-columns: 1fr; }
+        .detail .frame { max-width: 220px; margin: 0 auto; }
+    }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <a class="site-header-brand" href="index.html">BasePaint Downloads</a>
+    <div class="site-header-links">
+        <a class="site-header-link" href="index.html" aria-current="page">Wallpapers</a>
+        <a class="site-header-link" href="emoji.html">Emoji</a>
+        <a class="site-header-link" href="about.html">About</a>
+        <a class="site-header-link" href="https://basepaint.xyz" target="_blank" rel="noopener">basepaint.xyz &#8599;</a>
+    </div>
+</header>
+
+<main>
+    <section class="intro">
+        <h1>Free pixel art from BasePaint</h1>
+        <p>Wallpapers, emoji and game assets cut from community-painted BasePaint canvases. Every file is <span class="cc0">CC0</span> &mdash; use it for anything, no credit needed.</p>
+    </section>
+
+    <nav class="tabs" id="tabs" aria-label="Asset types"></nav>
+    <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+
+<footer>
+    Art painted by the BasePaint community, released CC0. <a href="about.html">About the formats</a>
+</footer>
+
+<dialog id="detail" aria-labelledby="detail-title">
+    <button class="close" id="close" aria-label="Close">&times;</button>
+    <div class="detail">
+        <div class="frame"><img id="detail-img" class="pixel" alt=""></div>
+        <div class="detail-info">
+            <h2 id="detail-title"></h2>
+            <p class="detail-canvas" id="detail-canvas"></p>
+            <div class="label">Download</div>
+            <div class="downloads" id="detail-downloads"></div>
+            <p class="note" id="detail-tip"></p>
+            <div class="label">Palette <span style="text-transform:none;letter-spacing:0">&mdash; click to copy</span></div>
+            <div class="swatches" id="detail-palette"></div>
+            <div class="copied" id="copied" aria-live="polite"></div>
+        </div>
+    </div>
+</dialog>
+
+<script src="assets.js"></script>
+<script>
+(function () {
+    const types = window.ASSET_TYPES;
+    const assets = window.ASSETS;
+    const tabsEl = document.getElementById('tabs');
+    const gridEl = document.getElementById('grid');
+    const dialog = document.getElementById('detail');
+    let currentType = null;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const kb = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+    const countOf = (t) => assets.filter(a => a.type === t).length;
+
+    // Tabs: types with assets first, empty ones shown as "soon"
+    function renderTabs() {
+        tabsEl.innerHTML = '';
+        Object.entries(types).forEach(([key, t]) => {
+            const n = countOf(key);
+            const b = document.createElement('button');
+            b.className = 'tab';
+            b.dataset.type = key;
+            b.setAttribute('aria-pressed', key === currentType ? 'true' : 'false');
+            b.disabled = n === 0;
+            b.innerHTML = esc(t.label) + '<span class="count">' + (n ? n : 'soon') + '</span>';
+            if (t.href) { b.disabled = false; b.innerHTML = esc(t.label) + '<span class="count">' + (t.count || '') + ' &#8594;</span>'; b.addEventListener('click', () => { location.href = t.href; }); }
+            else b.addEventListener('click', () => { currentType = key; renderTabs(); renderGrid(); });
+            tabsEl.appendChild(b);
+        });
+    }
+
+    function renderGrid() {
+        const list = assets.filter(a => a.type === currentType);
+        if (!list.length) {
+            gridEl.innerHTML = '<div class="empty">Nothing here yet.</div>';
+            return;
+        }
+        gridEl.innerHTML = list.map(a => `
+            <button class="card" data-id="${esc(a.id)}" aria-label="${esc(a.name)}, day ${a.day}">
+                <div class="frame"><img class="pixel" src="${esc(a.preview)}" alt="" loading="lazy"></div>
+                <p class="card-name">${esc(a.name)}</p>
+                <p class="card-meta">Day ${a.day} &middot; ${a.artists} artists</p>
+            </button>`).join('');
+        gridEl.querySelectorAll('.card').forEach(c =>
+            c.addEventListener('click', () => { location.hash = c.dataset.id; }));
+    }
+
+    function openDetail(id) {
+        const a = assets.find(x => x.id === id);
+        if (!a) { if (dialog.open) dialog.close(); return; }
+        if (a.type !== currentType) { currentType = a.type; renderTabs(); renderGrid(); }
+        document.getElementById('detail-img').src = a.preview;
+        document.getElementById('detail-img').alt = a.name;
+        document.getElementById('detail-title').textContent = a.name;
+        document.getElementById('detail-canvas').innerHTML =
+            `From <a href="https://basepaint.xyz/canvas/${a.day}" target="_blank" rel="noopener">Day ${a.day}: ${esc(a.canvas)} &#8599;</a>, painted by ${a.artists} artists.`;
+        document.getElementById('detail-downloads').innerHTML = a.files.map(f => `
+            <a class="download" href="${esc(f.path)}" download>
+                <span>${esc(f.label)}<small>${esc(f.note)}</small></span>
+                <span class="size">${f.width}&times;${f.height} PNG &middot; ${kb(f.bytes)}</span>
+            </a>`).join('');
+        const isPhone = a.type === 'phone-wallpaper';
+        document.getElementById('detail-tip').textContent = isPhone
+            ? 'On iPhone: tap Download, then Share \u2192 Save Image, and set it from Photos. Phones trim the edges slightly to fit the screen.'
+            : '';
+        const pal = document.getElementById('detail-palette');
+        pal.innerHTML = a.palette.map(h =>
+            `<button class="swatch" style="background:${esc(h)}" data-hex="${esc(h)}" title="${esc(h)}" aria-label="Copy ${esc(h)}"></button>`).join('');
+        pal.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => {
+            const hex = s.dataset.hex;
+            const done = () => { document.getElementById('copied').textContent = 'Copied ' + hex; };
+            if (navigator.clipboard) navigator.clipboard.writeText(hex).then(done, done); else done();
+        }));
+        document.getElementById('copied').textContent = '';
+        if (!dialog.open) dialog.showModal();
+    }
+
+    function route() {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (id) openDetail(id); else if (dialog.open) dialog.close();
+    }
+
+    dialog.addEventListener('close', () => {
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    });
+    document.getElementById('close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    window.addEventListener('hashchange', route);
+
+    // In the Claude preview, downloads go through the viewer's save prompt; on a normal host the links just work.
+    let dl = null;
+    (async () => { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {} })();
+    document.getElementById('detail-downloads').addEventListener('click', async (e) => {
+        const a = e.target.closest('a.download');
+        if (!a || !dl) return;
+        e.preventDefault();
+        try { const blob = await (await fetch(a.getAttribute('href'))).blob(); await dl.save({ filename: a.getAttribute('href').split('/').pop(), data: blob }); } catch (err) {}
+    });
+
+    currentType = Object.keys(types).find(k => countOf(k) > 0) || Object.keys(types)[0];
+    renderTabs();
+    renderGrid();
+    route();
+})();
+</script>
+</body>
+</html>

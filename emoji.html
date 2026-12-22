@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji &middot; BasePaint Downloads</title>
+<meta name="claude:search" content="A searchable gallery of free CC0 pixel-art emoji cut from BasePaint community canvases. Visitors search or filter by pack, preview each emoji on light and dark chat backgrounds, copy it, and download one, a pack or all of them sized for Discord, Slack or Telegram. Dark navy page with a blue header and yellow accents in a monospace font.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; min-width: 0; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    body { margin: 0; padding-top: 38px; background: #1E2735; color: #eee; font: 14px/1.5 'Roboto Mono', 'Courier New', monospace; }
+    button, input, select { font: inherit; }
+    a { color: #fde047; }
+    .pixel { image-rendering: pixelated; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; }
+    :focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<style>
+    .site-header { position: fixed; top: 0; left: 0; right: 0; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #073eb1; border-bottom: 2px solid #fde047; font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 13px; z-index: 1500; box-sizing: border-box; }
+    .site-header-brand { color: #ffffff; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; }
+    .site-header-brand:hover { color: #fde047; }
+    .site-header-link { color: #fde047; text-decoration: none; font-weight: bold; }
+    .site-header-link:hover, .site-header-link[aria-current] { color: #ffffff; }
+    .site-header-links { display: flex; align-items: center; gap: 16px; }
+    @media (max-width: 520px) { .site-header-links .ext { display: none; } }
+</style>
+<header class="site-header">
+    <a class="site-header-brand" href="index.html">BasePaint Downloads</a>
+    <div class="site-header-links">
+        <a class="site-header-link" href="index.html">Wallpapers</a>
+        <a class="site-header-link" href="emoji.html" aria-current="page">Emoji</a>
+        <a class="site-header-link" href="about.html">About</a>
+        <a class="site-header-link ext" href="https://basepaint.xyz" target="_blank" rel="noopener">basepaint.xyz &#8599;</a>
+    </div>
+</header>
+
+<style>
+    .top { padding: 16px 20px 0; max-width: 1400px; margin: 0 auto; }
+    h1 { color: #fde047; font-size: 32px; margin: 8px 0 4px; line-height: 1.1; }
+    .lede { margin: 0 0 16px; color: #ccc; }
+    .cc0 { display: inline-block; padding: 0 6px; border: 1px solid #fde047; border-radius: 4px; color: #fde047; font-weight: bold; font-size: 12px; }
+    .bar { position: sticky; top: 38px; z-index: 40; background: #1E2735; padding: 10px 20px; border-bottom: 1px solid #283447; }
+    .bar-in { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .search { flex: 1 1 240px; display: flex; align-items: center; background: #283447; border: 2px solid #283447; border-radius: 4px; padding: 0 10px; }
+    .search:focus-within { border-color: #fde047; }
+    .search input { flex: 1; background: transparent; border: 0; color: #eee; padding: 9px 6px; font-size: 16px; outline: none; }
+    .search span { color: #aaa; }
+    select { background: #283447; color: #eee; border: 2px solid #283447; border-radius: 4px; padding: 8px; font-size: 13px; min-height: 42px; }
+    .btn { background: #fde047; color: #1E2735; border: none; border-radius: 4px; padding: 10px 16px; font-weight: bold; cursor: pointer; min-height: 42px; transition: all 0.2s; }
+    .btn:hover { background: #facc15; transform: translateY(-2px); }
+    .btn:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; }
+    .packs { max-width: 1360px; margin: 10px auto 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chip { flex: none; background: #283447; color: #eee; border: 2px solid #283447; border-radius: 4px; padding: 5px 10px; font-size: 13px; font-weight: bold; cursor: pointer; min-height: 36px; }
+    .chip:hover { border-color: #fde047; }
+    .chip[aria-pressed="true"] { background: #fde047; color: #1E2735; border-color: #fde047; }
+    .chip small { font-weight: 400; opacity: 0.75; margin-left: 4px; }
+    .status { color: #aaa; font-size: 12px; min-height: 18px; max-width: 1360px; margin: 6px auto 0; }
+</style>
+<section class="top">
+    <h1>Emoji</h1>
+    <p class="lede"><span id="count"></span> pixel emoji painted by the BasePaint community. <span class="cc0">CC0</span> &mdash; free for anything.</p>
+</section>
+<section class="bar">
+    <div class="bar-in">
+        <label class="search"><span aria-hidden="true">&#9906;</span><input id="q" type="search" placeholder="Search pepe, cat, flag, gm&hellip;" aria-label="Search emoji" autocomplete="off"></label>
+        <select id="size" aria-label="Download size">
+            <option value="128">Discord &amp; Slack &middot; 128px</option>
+            <option value="100">Telegram emoji &middot; 100px</option>
+            <option value="512">Sticker &middot; 512px</option>
+            <option value="1">Original pixels &middot; 1&times;</option>
+        </select>
+        <button class="btn" id="zip">Download all</button>
+    </div>
+    <div class="packs" id="packs" role="group" aria-label="Packs"></div>
+    <div class="status" id="status" aria-live="polite"></div>
+</section>
+
+<style>
+    .layout { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 16px 20px 40px; align-items: start; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+    .tile { background: #283447; border: 2px solid transparent; border-radius: 8px; padding: 8px 4px 4px; cursor: pointer; color: #ccc; font-size: 11px; text-align: center; }
+    .tile:hover { border-color: #3a4760; }
+    .tile.sel { border-color: #fde047; }
+    .tile img { width: 60px; height: 60px; display: block; margin: 0 auto 4px; }
+    .tile span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .none { grid-column: 1 / -1; text-align: center; color: #aaa; padding: 40px 0; }
+
+    .panel { position: sticky; top: 176px; background: #283447; border: 2px solid #fde047; border-radius: 8px; padding: 16px; }
+    .panel h2 { margin: 0; color: #fde047; font-size: 20px; overflow-wrap: anywhere; }
+    .meta { color: #aaa; font-size: 12px; margin: 2px 0 12px; }
+    .meta a { color: #fde047; }
+    .big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .big div { border-radius: 8px; padding: 10px; display: flex; justify-content: center; }
+    .big img { width: 110px; height: 110px; }
+    .chat { border-radius: 8px; padding: 8px 10px; font: 15px system-ui, sans-serif; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #313338; color: #dbdee1; margin-bottom: 12px; }
+    .chat .i { width: 22px; height: 22px; }
+    .chat .r { display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; padding: 2px 6px; font-size: 12px; background: #3b3d63; border: 1px solid #5865f2; }
+    .chat .r img { width: 16px; height: 16px; }
+    .chat .j { width: 48px; height: 48px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .actions .btn { width: 100%; padding: 10px 8px; }
+    .ghost { background: transparent; color: #fde047; border: 2px solid #fde047; border-radius: 4px; padding: 8px; font-weight: bold; cursor: pointer; min-height: 42px; width: 100%; }
+    .ghost:hover { background: #1E2735; }
+    .lbl { color: #aaa; font-size: 12px; margin: 14px 0 6px; }
+    .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sizes button { background: #1E2735; color: #eee; border: 2px solid #3a4760; border-radius: 4px; padding: 6px; cursor: pointer; font-size: 12px; text-align: left; min-height: 44px; }
+    .sizes button b { display: block; color: #fde047; }
+    .sizes button:hover { border-color: #fde047; }
+    .close { display: none; }
+
+    @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; border-radius: 8px 8px 0 0; border-width: 2px 0 0; max-height: 70vh; overflow: auto; transform: translateY(105%); transition: transform 0.2s; }
+        .panel.open { transform: none; }
+        .close { display: block; position: absolute; top: 8px; right: 8px; background: #1E2735; color: #fde047; border: 0; border-radius: 4px; width: 36px; height: 36px; font-size: 20px; cursor: pointer; }
+        .big img { width: 80px; height: 80px; }
+    }
+</style>
+<main class="layout">
+    <section class="grid" id="grid" aria-label="Emoji"></section>
+    <aside class="panel" id="panel" aria-live="polite">
+        <button class="close" id="close" aria-label="Close">&times;</button>
+        <h2 id="p-name"></h2>
+        <p class="meta" id="p-meta"></p>
+        <div class="big">
+            <div style="background:#ffffff"><img id="p-b1" class="pixel" alt=""></div>
+            <div style="background:#313338"><img id="p-b2" class="pixel" alt=""></div>
+        </div>
+        <div class="chat">gm frens <img class="i" id="p-c" alt=""> <span class="r"><img id="p-r" alt=""> 3</span> <img class="j" id="p-j" alt=""></div>
+        <div class="actions">
+            <button class="btn" id="p-copy">Copy image</button>
+            <button class="ghost" id="p-code">Copy :name:</button>
+        </div>
+        <div class="lbl">Download</div>
+        <div class="sizes" id="p-sizes"></div>
+    </aside>
+</main>
+
+<style>
+    footer { color: #aaa; font-size: 12px; text-align: center; padding: 20px; border-top: 1px solid #283447; }
+</style>
+<footer>Painted by the BasePaint community, released CC0. <a href="about.html">About the formats</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="emoji.js"></script>
+<script>
+{
+const ALL = window.EMOJI, SOURCES = window.EMOJI_SOURCES, PACKS = window.EMOJI_PACKS;
+const SIZES = [
+    { v: 128, label: 'Discord & Slack', note: '128px', slug: 'discord-slack-128' },
+    { v: 100, label: 'Telegram emoji', note: '100px', slug: 'telegram-100' },
+    { v: 512, label: 'Sticker', note: '512px', slug: 'sticker-512' },
+    { v: 1, label: 'Original', note: '1\u00d7 pixels', slug: 'original-1x' }
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = (n) => String(n).padStart(3, '0');
+const src = (e) => `emoji/${e.day}/${pad(e.n)}.png`;
+const key = (e) => e.day + '-' + e.n;
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let pack = '', query = '', cur = null;
+
+// ---- rendering at a chosen size: whole-number nearest-neighbour scale, centred on a square
+const bitmaps = {};
+async function bitmap(e) {
+    if (!bitmaps[key(e)]) bitmaps[key(e)] = fetch(src(e)).then(r => r.blob()).then(b => createImageBitmap(b));
+    return bitmaps[key(e)];
+}
+async function render(e, size) {
+    const bm = await bitmap(e);
+    const side = size === 1 ? Math.max(bm.width, bm.height) : size;
+    const s = size === 1 ? 1 : Math.max(1, Math.floor(size / Math.max(bm.width, bm.height)));
+    const c = document.createElement('canvas'); c.width = c.height = side;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(bm, Math.floor((side - bm.width * s) / 2), Math.floor((side - bm.height * s) / 2), bm.width * s, bm.height * s);
+    return c;
+}
+const toBlob = (c) => new Promise(res => c.toBlob(res, 'image/png'));
+
+// ---- saving: the artifact viewer's save prompt when present, a normal browser download otherwise
+let downloads = null;
+(async () => { try { downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {} })();
+async function saveFile(filename, blob) {
+    if (downloads) {
+        try { await downloads.save({ filename, data: blob }); return true; }
+        catch (e) { say(e && e.code === 'declined' ? 'Download cancelled.' : 'Could not save: ' + (e && e.message || 'error')); return false; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return true;
+}
+function say(t) { $('status').textContent = t; }
+
+// ---- filtering
+function matches(e) {
+    if (pack && e.pack !== pack) return false;
+    if (!query) return true;
+    const hay = (e.name.replace(/_/g, ' ') + ' ' + e.name + ' ' + e.pack + ' ' + e.day).toLowerCase();
+    return query.split(/\s+/).every(w => hay.includes(w));
+}
+const shown = () => ALL.filter(matches);
+
+function renderPacks() {
+    const count = (p) => ALL.filter(e => e.pack === p && (!query || matchesQuery(e))).length;
+    const all = ALL.filter(e => !query || matchesQuery(e)).length;
+    $('packs').innerHTML = `<button class="chip" data-p="" aria-pressed="${!pack}">All<small>${all}</small></button>`
+        + PACKS.map(p => `<button class="chip" data-p="${esc(p)}" aria-pressed="${pack === p}">${esc(p)}<small>${count(p)}</small></button>`).join('');
+    $('packs').querySelectorAll('.chip').forEach(b => b.onclick = () => { pack = b.dataset.p; renderAll(); });
+}
+function matchesQuery(e) { const p = pack; pack = ''; const r = matches(e); pack = p; return r; }
+
+function renderGrid() {
+    const list = shown();
+    $('grid').innerHTML = list.length ? list.map(e =>
+        `<button class="tile ${cur && key(cur) === key(e) ? 'sel' : ''}" data-k="${key(e)}" title=":${esc(e.name)}:"><img class="pixel" src="${src(e)}" alt="${esc(e.name)}" loading="lazy"><span>${esc(e.name)}</span></button>`
+    ).join('') : '<p class="none">No emoji match that search.</p>';
+    $('grid').querySelectorAll('.tile').forEach(t => t.onclick = () => select(ALL.find(e => key(e) === t.dataset.k), true));
+    const n = list.length;
+    $('zip').textContent = pack && !query ? `Download ${pack} pack (${n})` : query || pack ? `Download these ${n}` : `Download all ${n}`;
+    $('zip').disabled = !n;
+}
+function renderAll() { renderPacks(); renderGrid(); }
+
+// ---- detail panel
+async function select(e, open) {
+    cur = e;
+    document.querySelectorAll('.tile.sel').forEach(t => t.classList.remove('sel'));
+    const t = document.querySelector(`.tile[data-k="${key(e)}"]`); if (t) t.classList.add('sel');
+    const s = SOURCES[e.day] || {};
+    $('p-name').textContent = ':' + e.name + ':';
+    $('p-meta').innerHTML = `${esc(e.pack)} &middot; from <a href="https://basepaint.xyz/canvas/${e.day}" target="_blank" rel="noopener">Day ${e.day}${s.title ? ': ' + esc(s.title) : ''} &#8599;</a>${s.artists ? ', painted by ' + s.artists + ' artists' : ''}`;
+    $('p-b1').src = $('p-b2').src = src(e);
+    $('p-sizes').innerHTML = SIZES.map(z => `<button data-v="${z.v}"><b>${z.label}</b>${z.note} PNG</button>`).join('');
+    $('p-sizes').querySelectorAll('button').forEach(b => b.onclick = () => downloadOne(+b.dataset.v));
+    if (open) $('panel').classList.add('open');
+    const c = await render(e, 128);
+    if (cur === e) { const u = c.toDataURL(); ['p-c', 'p-r', 'p-j'].forEach(id => $(id).src = u); }
+}
+
+async function downloadOne(size) {
+    const e = cur, z = SIZES.find(x => x.v === size);
+    const blob = await toBlob(await render(e, size));
+    if (await saveFile(`${e.name}${size === 1 ? '' : '-' + size}.png`, blob)) say(`Saved :${e.name}: (${z.label}).`);
+}
+
+// Copy the picture itself, at the size picked in the toolbar, so it pastes into chats and editors.
+$('p-copy').onclick = async () => {
+    const e = cur, size = +$('size').value || 128;
+    try {
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+        // Safari wants the ClipboardItem made right away, with the image as a promise
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': render(e, size).then(toBlob) })]);
+        say(`Copied :${e.name}: as an image. Paste it anywhere.`);
+        $('p-copy').textContent = 'Copied!'; setTimeout(copyLabel, 1400);
+    } catch (err) {
+        say('This browser blocked copying images. Use Download instead.');
+    }
+};
+$('p-code').onclick = async () => {
+    try { await navigator.clipboard.writeText(':' + cur.name + ':'); say(`Copied :${cur.name}:`); }
+    catch (e) { say('Copy was blocked.'); }
+};
+const copyLabel = () => { const z = SIZES.find(x => x.v === +$('size').value); $('p-copy').textContent = 'Copy image \u00b7 ' + z.note.replace(' pixels', ''); };
+$('size').addEventListener('change', copyLabel); copyLabel();
+$('close').onclick = () => $('panel').classList.remove('open');
+
+// ---- zip of everything showing (all, a pack, or a search)
+$('zip').onclick = async () => {
+    const list = shown(), size = +$('size').value, z = SIZES.find(x => x.v === size);
+    if (!list.length) return;
+    if (!window.JSZip) { say('The zip tool did not load. Check your connection and reload.'); return; }
+    const btn = $('zip'), label = btn.textContent; btn.disabled = true;
+    try {
+        const zip = new JSZip(), used = {};
+        for (let i = 0; i < list.length; i++) {
+            const e = list[i];
+            let name = e.name; let k = 2; while (used[name]) name = e.name + '_' + (k++); used[name] = 1;
+            zip.file(name + '.png', await toBlob(await render(e, size)));
+            if (i % 8 === 0) btn.textContent = `Packing ${i + 1}/${list.length}\u2026`;
+        }
+        const days = [...new Set(list.map(e => e.day))].sort((a, b) => a - b);
+        zip.file('LICENSE.txt', 'These emoji were painted by the BasePaint community (https://basepaint.xyz) and are released under CC0 1.0:\n'
+            + 'https://creativecommons.org/publicdomain/zero/1.0/\n\nUse them for anything. Credit is appreciated, never required.\n\nSource canvases:\n'
+            + days.map(d => `  Day ${d}${SOURCES[d] ? ': ' + SOURCES[d].title : ''} - https://basepaint.xyz/canvas/${d}`).join('\n') + '\n');
+        btn.textContent = 'Zipping\u2026';
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const what = pack && !query ? slugify(pack) : query ? 'search-' + slugify(query) : 'all';
+        if (await saveFile(`basepaint-emoji-${what}-${z.slug}.zip`, blob)) say(`Saved ${list.length} emoji (${z.label}).`);
+    } catch (e) { say('Something went wrong making the zip.'); }
+    btn.disabled = false; btn.textContent = label;
+};
+
+let qt;
+$('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { query = $('q').value.trim().toLowerCase(); renderAll(); }, 120); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+    if (e.key === 'Escape') $('panel').classList.remove('open');
+});
+
+$('count').textContent = ALL.length;
+renderAll();
+select(ALL[0], false);
+}
+</script>
+</body>
+</html>
