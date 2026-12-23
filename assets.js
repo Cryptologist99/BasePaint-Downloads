@@ -35,10 +35,10 @@ window.ASSETS = [
     trySize: 50,
     tip: "26 illustrated capitals; typing lowercase gives the same letters. The colour font works in browsers, Word, PowerPoint, Photoshop 2025+, Affinity, Sketch and most Mac apps (not Figma yet); the one-colour version works everywhere. Pixels stay sharp at 50, 100, 150 or 200px. The bitmap font is for game engines like Godot, Phaser and L\u00d6VE.",
     files: [
-      { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/855/basepaint-abcs-font.zip", width: 0, height: 0, bytes: 59221, kind: "ZIP" },
-      { label: "Colour font", note: "TTF, full colour as painted", path: "fonts/855/BasePaintABCs-Color.ttf", width: 0, height: 0, bytes: 88472, kind: "TTF" },
-      { label: "One-colour font", note: "TTF, letter shapes only, works everywhere", path: "fonts/855/BasePaintABCs.ttf", width: 0, height: 0, bytes: 12188, kind: "TTF" },
-      { label: "Bitmap font for game engines", note: "BMFont .fnt + PNG (zip)", path: "fonts/855/basepaint-abcs-bitmap-font.zip", width: 0, height: 0, bytes: 28445, kind: "ZIP" }
+      { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/855/basepaint-abcs-font.zip", width: 0, height: 0, bytes: 59189, kind: "ZIP" },
+      { label: "Colour font", note: "TTF, full colour as painted", path: "fonts/855/BasePaintABCs-Color.ttf", width: 0, height: 0, bytes: 88432, kind: "TTF" },
+      { label: "One-colour font", note: "TTF, letter shapes only, works everywhere", path: "fonts/855/BasePaintABCs.ttf", width: 0, height: 0, bytes: 12176, kind: "TTF" },
+      { label: "Bitmap font for game engines", note: "BMFont .fnt + PNG (zip)", path: "fonts/855/basepaint-abcs-bitmap-font.zip", width: 0, height: 0, bytes: 28330, kind: "ZIP" }
     ]
   },
   {

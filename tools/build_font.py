@@ -170,6 +170,8 @@ def slice_components(img, ink, rows_spec, min_piece=40, descend=4):
             member[lab == i] = owner[i]; continue
         ys, xs = np.nonzero(lab == i)
         best = min(owner, key=lambda j: dist_to[j][ys, xs].min())
+        if sizes[i] < 3 and dist_to[best][ys, xs].min() > 8:
+            continue   # a stray speck far from every letter (e.g. a dot in a corner of the canvas): leave it out
         member[lab == i] = owner[best]
     glyphs = {}
     for r, spec in zip(rows, rows_spec):

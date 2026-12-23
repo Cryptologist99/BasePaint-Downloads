@@ -1,11 +1,32 @@
 {
-  "E": {"dy": -2},
-  "G": {"left": 2, "right": 2},
-  "H": {"left": 2, "right": 2},
-  "X": {"left": 2, "right": 2},
-  "N": {"left": 2, "right": 2},
-  "M": {"left": 1, "right": 1},
-  "O": {"left": 1, "right": 1},
-  "V": {"left": -4},
-  "kern": {"PA": -4}
+  "E": {
+    "dy": -2
+  },
+  "G": {
+    "left": 2,
+    "right": 2
+  },
+  "H": {
+    "left": 2,
+    "right": 2
+  },
+  "X": {
+    "left": 2,
+    "right": 2
+  },
+  "N": {
+    "left": 2,
+    "right": 2
+  },
+  "M": {
+    "left": 1,
+    "right": 1
+  },
+  "O": {
+    "left": 1,
+    "right": 1
+  },
+  "kern": {
+    "PA": -4
+  }
 }
