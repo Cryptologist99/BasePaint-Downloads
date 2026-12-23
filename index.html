@@ -176,7 +176,10 @@
     #try-mode { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
     #try-mode button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid #3a4a63; background: #1E2735; color: #ccc; cursor: pointer; }
     #try-mode button[aria-pressed="true"] { background: #fde047; color: #1E2735; border-color: #fde047; font-weight: bold; }
-    #try-color { width: 34px; height: 30px; padding: 0; border: 1px solid #3a4a63; border-radius: 6px; background: none; cursor: pointer; }
+    #try-mode { flex-wrap: wrap; }
+    #try-mode .swatch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #ccc; }
+    #try-mode .swatch[hidden] { display: none; }
+    #try-mode input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid #3a4a63; border-radius: 6px; background: none; cursor: pointer; }
     #try-input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; background: #1E2735; color: #fff; border: 1px solid #3a4a63; border-radius: 6px; }
     #try-out { margin-top: 10px; padding: 12px; background: #25213a; border-radius: 6px; font-size: 50px; line-height: 1.2; overflow-wrap: anywhere; -webkit-font-smoothing: none; min-height: 60px; }
     .grid.square { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
@@ -283,7 +286,8 @@
                 <div id="try-mode" role="group" aria-label="Font version">
                     <button type="button" data-mode="color" aria-pressed="true">Colour</button>
                     <button type="button" data-mode="mono" aria-pressed="false">One colour</button>
-                    <input id="try-color" type="color" value="#fde047" aria-label="Text colour" hidden>
+                    <label class="swatch" id="try-color-wrap" hidden>Text <input id="try-color" type="color" value="#fde047"></label>
+                    <label class="swatch">Background <input id="try-bg" type="color" value="#25213a"></label>
                 </div>
                 <input id="try-input" type="text" value="Hello, eggplants!" maxlength="60" aria-label="Type to try the font">
                 <div id="try-out"></div>
@@ -389,12 +393,15 @@
             modeBox.hidden = !a.tryFontMono;
             const setMode = (mode) => {
                 modeBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
-                pick.hidden = mode !== 'mono';
+                document.getElementById('try-color-wrap').hidden = mode !== 'mono';
                 out.style.fontFamily = `"${fams[mode]}", monospace`;
                 out.style.color = mode === 'mono' ? pick.value : '';
             };
             modeBox.querySelectorAll('button').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
             pick.oninput = () => { out.style.color = pick.value; };
+            const bgPick = document.getElementById('try-bg');
+            bgPick.oninput = () => { out.style.background = bgPick.value; };
+            bgPick.oninput();
             setMode('color');
             const sync = () => { out.textContent = inp.value || ' '; };
             inp.oninput = sync; sync();
