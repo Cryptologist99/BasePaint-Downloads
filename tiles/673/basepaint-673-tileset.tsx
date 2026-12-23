@@ -51,8 +51,8 @@
   </tile>
   <tile id="8">
    <properties>
-    <property name="name" value="snow_crack"/>
-    <property name="kind" value="single"/>
+    <property name="name" value="ice_patch_corner"/>
+    <property name="kind" value="corner"/>
    </properties>
   </tile>
   <tile id="9">
@@ -63,8 +63,8 @@
   </tile>
   <tile id="10">
    <properties>
-    <property name="name" value="red_rock"/>
-    <property name="kind" value="single"/>
+    <property name="name" value="glowing_rock_corner"/>
+    <property name="kind" value="corner"/>
    </properties>
   </tile>
   <tile id="11">
@@ -87,7 +87,7 @@
   </tile>
   <tile id="14">
    <properties>
-    <property name="name" value="parchment"/>
+    <property name="name" value="desert_skull"/>
     <property name="kind" value="single"/>
    </properties>
   </tile>
@@ -340,7 +340,7 @@
   <tile id="56">
    <properties>
     <property name="name" value="glass_pane"/>
-    <property name="kind" value="single"/>
+    <property name="kind" value="seamless"/>
    </properties>
   </tile>
   <tile id="57">

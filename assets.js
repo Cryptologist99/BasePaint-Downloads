@@ -29,12 +29,12 @@ window.ASSETS = [
     canvas: "2D Tilesets",
     artists: 114,
     preview: "tiles/673/preview.png",
-    tip: "64 tiles, 32\u00d732 px: 49 repeat seamlessly, 10 are edge tiles (ground surfaces, water lines) that repeat side to side, and 5 are one-offs. In game engines, import the tileset with a 32\u00d732 grid and nearest-neighbour filtering. In Tiled, add the .tsx as an external tileset; the zip includes an example map.",
+    tip: "64 tiles, 32\u00d732 px. 50 repeat in every direction; 10 are edge tiles (ground surfaces, water lines) that repeat side to side; 2 are corner pieces that come with every rotation and mirror, so you can build closed shapes; 2 are one-offs. In game engines, import the tileset with a 32\u00d732 grid and nearest-neighbour filtering. In Tiled, add the .tsx as an external tileset; the zip includes an example map.",
     files: [
-      { label: "Tileset for game engines", note: "PNG + Tiled .tsx + example map (zip)", path: "tiles/673/basepaint-673-tiled.zip", width: 256, height: 256, bytes: 63822, kind: "ZIP" },
-      { label: "Seamless textures", note: "64 separate tiles at 256px, for backgrounds and 3D (zip)", path: "tiles/673/basepaint-673-tiles-256px.zip", width: 256, height: 256, bytes: 86184, kind: "ZIP" },
-      { label: "Separate tiles, original size", note: "64 tiles at 32px (zip)", path: "tiles/673/basepaint-673-tiles-32px.zip", width: 32, height: 32, bytes: 47235, kind: "ZIP" },
-      { label: "Tileset image 4\u00d7", note: "The whole sheet, 1024px", path: "tiles/673/basepaint-673-tileset-4x.png", width: 1024, height: 1024, bytes: 59913 }
+      { label: "Tileset for game engines", note: "Tile sheet, corner extras, Tiled .tsx files and an example map (zip)", path: "tiles/673/basepaint-673-tiled.zip", width: 256, height: 256, bytes: 72260, kind: "ZIP" },
+      { label: "Seamless textures", note: "Every tile at 256px, plus rotations and mirrored blocks, for backgrounds and 3D (zip)", path: "tiles/673/basepaint-673-tiles-256px.zip", width: 256, height: 256, bytes: 122215, kind: "ZIP" },
+      { label: "Separate tiles, original size", note: "Every tile at 32px, plus rotations (zip)", path: "tiles/673/basepaint-673-tiles-32px.zip", width: 32, height: 32, bytes: 63565, kind: "ZIP" },
+      { label: "Tileset image 4\u00d7", note: "The whole sheet, 1024px", path: "tiles/673/basepaint-673-tileset-4x.png", width: 1024, height: 1024, bytes: 64594 }
     ]
   },
   {
