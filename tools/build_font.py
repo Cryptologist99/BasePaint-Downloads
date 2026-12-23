@@ -200,6 +200,8 @@ def main():
     ap.add_argument('--gap', type=int, default=GAP, help='px of space after each glyph')
     ap.add_argument('--space', type=int, default=SPACE, help='px width of the space character')
     ap.add_argument('--upper-for-lower', action='store_true', help='type lowercase letters as the capitals')
+    ap.add_argument('--tweaks', help='JSON of hand spacing: {"E": {"dy": -2}, "G": {"left": 2, "right": 2}, '
+                                     '"kern": {"PA": -7}} (px; dy moves a glyph down when negative)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     import json
@@ -254,6 +256,12 @@ def main():
         sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
         part = (lab == top)[sl]
         glyphs["'"] = dict(rgb=q['rgb'][sl], mask=part, base=q['base'] + int(q['mask'].shape[0] - 1 - ys.max()))
+    tweaks = json.load(open(a.tweaks)) if a.tweaks else {}
+    kern = tweaks.pop('kern', {})
+    for c_, t_ in tweaks.items():
+        if c_ in glyphs:
+            glyphs[c_]['base'] += int(t_.get('dy', 0))
+    side = lambda c_: (int(tweaks.get(c_, {}).get('left', 0)), int(tweaks.get(c_, {}).get('right', 0)))
     order = sorted(glyphs, key=lambda c: (not c.isupper(), not c.islower(), not c.isdigit(), c))
     names = ['.notdef', 'space'] + [gname(c) for c in order]
     layer_names = []
@@ -269,10 +277,10 @@ def main():
     outlines['.notdef'] = pen.glyph(); outlines['space'] = TTGlyphPen(None).glyph()
     for c in order:
         g, n_ = glyphs[c], gname(c)
-        dx, dy = 1, g['base']
+        dx, dy = 1 + side(c)[0], g['base']
         outlines[n_] = glyph_from(g['mask'], dx, dy)
         outlines[n_ + '.solid'] = glyph_from(g['mask'] | body_fill(g['mask'], marks.get(c)), dx, dy)
-        widths[n_] = ((g['mask'].shape[1] + GAP) * PX, dx * PX)
+        widths[n_] = ((g['mask'].shape[1] + GAP + sum(side(c))) * PX, dx * PX)
         layers[n_] = []
         fill = body_fill(g['mask'], marks.get(c))
         if fill.any():
@@ -327,6 +335,12 @@ def main():
                     sxHeight=(int(np.median(lows)) if lows else cap_h) * PX, sCapHeight=cap_h * PX,
                     achVendID='BPNT', fsType=0)
         fb.setupPost()
+        if kern:
+            from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+            rules = ''.join(f'    pos {gname(pair[0])} {gname(pair[1])} {int(v) * PX};\n'
+                            for pair, v in kern.items() if pair[0] in glyphs and pair[1] in glyphs)
+            addOpenTypeFeaturesFromString(fb.font, 'languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n'
+                                          'feature kern {\n' + rules + '} kern;\n')
         if color:
             fb.font['COLR'] = buildCOLR({n_: layers[n_] for n_ in layers})
             fb.font['CPAL'] = buildCPAL([[tuple(v / 255 for v in c) + (1.0,) for c in colours + [tuple(int(v) for v in bg)]]])
@@ -362,21 +376,28 @@ def main():
         g = glyphs[c]; h_, w_ = g['mask'].shape
         rgba = np.zeros((h_, w_, 4), np.uint8); rgba[..., :3] = g['rgb']; rgba[..., 3] = (g['mask'] | body_fill(g['mask'], marks.get(c))) * 255
         atlas.paste(Image.fromarray(rgba, 'RGBA'), (px_, py_))
-        lines.append(f'char id={ord(c)} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
-                     f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
+        lines.append(f'char id={ord(c)} x={px_} y={py_} width={w_} height={h_} xoffset={1 + side(c)[0]} '
+                     f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP + sum(side(c))} page=0 chnl=15')
     if a.upper_for_lower:
         for c, px_, py_ in placed:
             if c.isupper() and c.lower() not in glyphs:
                 g = glyphs[c]; h_, w_ = g['mask'].shape
-                lines.append(f'char id={ord(c.lower())} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
-                             f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
+                lines.append(f'char id={ord(c.lower())} x={px_} y={py_} width={w_} height={h_} xoffset={1 + side(c)[0]} '
+                             f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP + sum(side(c))} page=0 chnl=15')
     lines.insert(0, f'char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance={SPACE} page=0 chnl=15')
+    kern_lines = []
+    for pair, v in kern.items():
+        if pair[0] in glyphs and pair[1] in glyphs:
+            firsts = {pair[0]} | ({pair[0].lower()} if a.upper_for_lower and pair[0].isupper() else set())
+            seconds = {pair[1]} | ({pair[1].lower()} if a.upper_for_lower and pair[1].isupper() else set())
+            kern_lines += [f'kerning first={ord(f_)} second={ord(s_)} amount={int(v)}' for f_ in sorted(firsts) for s_ in sorted(seconds)]
     atlas.save(os.path.join(a.out, f'{file}-bitmap.png'))
     with open(os.path.join(a.out, f'{file}-bitmap.fnt'), 'w') as f:
         f.write(f'info face="{a.family}" size={base_px} bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 '
                 f'padding=0,0,0,0 spacing={pad},{pad}\n'
                 f'common lineHeight={line_h} base={base_px} scaleW={sheet_w} scaleH={sheet_h} pages=1 packed=0\n'
-                f'page id=0 file="{file}-bitmap.png"\nchars count={len(lines)}\n' + '\n'.join(lines) + '\n')
+                f'page id=0 file="{file}-bitmap.png"\nchars count={len(lines)}\n' + '\n'.join(lines) + '\n'
+                + (f'kernings count={len(kern_lines)}\n' + '\n'.join(kern_lines) + '\n' if kern_lines else ''))
     print('colours', ['#%02x%02x%02x' % c for c in colours])
     print('glyphs', len(order), ''.join(order))
     for fn in sorted(os.listdir(a.out)):
