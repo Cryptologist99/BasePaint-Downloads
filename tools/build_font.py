@@ -102,19 +102,23 @@ def enclosed(mask):
     return (lab != lab[0, 0])[1:-1, 1:-1] & ~mask
 
 
+def auto_fill(mask):
+    """Background pixels painted solid by default: the ones the glyph fully encloses."""
+    return enclosed(mask)
+
+
 def body_fill(mask, mark):
-    """Pixels to paint solid: enclosed spots that are not marked as holes, plus pixels filled by hand.
-    mark = {"holes": [region ids], "fills": [pixel indices]}, as saved by the hole-marking page
-    (regions are numbered by scipy.ndimage.label on the enclosed mask, pixels row by row)."""
-    from scipy.ndimage import label
-    enc = enclosed(mask)
-    reg, _ = label(enc)
-    out = enc & ~np.isin(reg, (mark or {}).get('holes', []))
-    flat = out.ravel()
-    for i in (mark or {}).get('fills', []):
-        if 0 <= i < flat.size and not mask.ravel()[i]:
-            flat[i] = True
-    return flat.reshape(mask.shape)
+    """Pixels to paint solid: the automatic fill, with hand edits from the hole-marking page.
+    mark = {"fill": [pixel indices], "clear": [pixel indices]}, pixels numbered row by row."""
+    out = auto_fill(mask).ravel().copy()
+    m = mask.ravel()
+    for i in (mark or {}).get('fill', []):
+        if 0 <= i < out.size and not m[i]:
+            out[i] = True
+    for i in (mark or {}).get('clear', []):
+        if 0 <= i < out.size:
+            out[i] = False
+    return out.reshape(mask.shape)
 
 
 def glyph_from(mask, dx, dy):
