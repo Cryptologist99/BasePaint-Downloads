@@ -403,6 +403,8 @@
             bgPick.oninput = () => { out.style.background = bgPick.value; };
             bgPick.oninput();
             setMode('color');
+            inp.value = a.tryText || 'Hello';
+            out.style.fontSize = (a.trySize || 50) + 'px';
             const sync = () => { out.textContent = inp.value || ' '; };
             inp.oninput = sync; sync();
         }

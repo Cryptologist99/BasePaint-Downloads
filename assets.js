@@ -22,6 +22,26 @@ window.ASSET_TYPES = {
 
 window.ASSETS = [
   {
+    id: "855-abcs-font",
+    type: "font",
+    name: "BasePaint ABCs",
+    day: 855,
+    canvas: "The ABCs of Basepaint",
+    artists: 98,
+    preview: "fonts/855/preview.png",
+    tryFont: "fonts/855/BasePaintABCs-Color.woff2",
+    tryFontMono: "fonts/855/BasePaintABCs.woff2",
+    tryText: "HELLO",
+    trySize: 50,
+    tip: "26 illustrated capitals; typing lowercase gives the same letters. The colour font works in browsers, Word, PowerPoint, Photoshop 2025+, Affinity, Sketch and most Mac apps (not Figma yet); the one-colour version works everywhere. Pixels stay sharp at 50, 100, 150 or 200px. The bitmap font is for game engines like Godot, Phaser and L\u00d6VE.",
+    files: [
+      { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/855/basepaint-abcs-font.zip", width: 0, height: 0, bytes: 58976, kind: "ZIP" },
+      { label: "Colour font", note: "TTF, full colour as painted", path: "fonts/855/BasePaintABCs-Color.ttf", width: 0, height: 0, bytes: 88376, kind: "TTF" },
+      { label: "One-colour font", note: "TTF, letter shapes only, works everywhere", path: "fonts/855/BasePaintABCs.ttf", width: 0, height: 0, bytes: 12088, kind: "TTF" },
+      { label: "Bitmap font for game engines", note: "BMFont .fnt + PNG (zip)", path: "fonts/855/basepaint-abcs-bitmap-font.zip", width: 0, height: 0, bytes: 28386, kind: "ZIP" }
+    ]
+  },
+  {
     id: "1134-eggplant-font",
     type: "font",
     name: "BasePaint Eggplant",
@@ -31,6 +51,8 @@ window.ASSETS = [
     preview: "fonts/1134/preview.png",
     tryFont: "fonts/1134/BasePaintEggplant-Color.woff2",
     tryFontMono: "fonts/1134/BasePaintEggplant.woff2",
+    tryText: "Hello, eggplants!",
+    trySize: 50,
     tip: "84 characters: A\u2013Z, a\u2013z, 0\u20139 and common punctuation. The colour font works in browsers, Word, PowerPoint, Photoshop 2025+, Affinity, Sketch and most Mac apps (not Figma yet); the one-colour version works everywhere. Pixels stay sharp at 25, 50, 75 or 100px. The bitmap font is for game engines like Godot, Phaser and L\u00d6VE.",
     files: [
       { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/1134/basepaint-eggplant-font.zip", width: 0, height: 0, bytes: 60846, kind: "ZIP" },
