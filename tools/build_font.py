@@ -9,7 +9,8 @@ Each glyph is cut from its cell (cells are split at the empty gaps between
 rows and columns), then sat on a common baseline.
 
 Outputs (named after the family, spaces removed):
-  NAME-Color.ttf / .woff2   colour font (COLR/CPAL), one layer per paint colour
+  NAME-Color.ttf / .woff2   colour font (COLR/CPAL), one layer per paint colour; background-coloured
+                            pixels a letter fully encloses are painted solid, so it looks right on any background
   NAME.ttf / .woff2         one-colour font (the glyph silhouettes)
   NAME-bitmap.png + .fnt    BMFont bitmap font for game engines (full colour, 1x)
   specimen.png              a sample sheet
@@ -92,6 +93,14 @@ def contours(mask):
     return loops
 
 
+def enclosed(mask):
+    """Background pixels a glyph fully surrounds (holes and the gaps painted inside it)."""
+    from scipy.ndimage import label
+    pad = np.pad(~mask, 1, constant_values=True)
+    lab, _ = label(pad)
+    return (lab != lab[0, 0])[1:-1, 1:-1] & ~mask
+
+
 def glyph_from(mask, dx, dy):
     pen = TTGlyphPen(None)
     for loop in contours(mask):
@@ -171,8 +180,15 @@ def main():
         g, n_ = glyphs[c], gname(c)
         dx, dy = 1, g['base']
         outlines[n_] = glyph_from(g['mask'], dx, dy)
+        outlines[n_ + '.solid'] = glyph_from(g['mask'] | enclosed(g['mask']), dx, dy)
         widths[n_] = ((g['mask'].shape[1] + GAP) * PX, dx * PX)
         layers[n_] = []
+        fill = enclosed(g['mask'])
+        solid = g['mask'] | fill
+        if fill.any():
+            ln = f'{n_}.bg'
+            outlines[ln] = glyph_from(fill, dx, dy); widths[ln] = widths[n_]
+            layer_names.append(ln); layers[n_].append((ln, len(colours)))
         for k, col in enumerate(colours):
             m = g['mask'] if k == 0 else np.all(g['rgb'] == col, axis=2) & g['mask']
             if not m.any():
@@ -191,7 +207,7 @@ def main():
         gorder = names + (layer_names if color else [])
         fb.setupGlyphOrder(gorder)
         fb.setupCharacterMap(cmap)
-        fb.setupGlyf({n_: outlines[n_] for n_ in gorder})
+        fb.setupGlyf({n_: outlines[n_ + '.solid'] if color and n_ + '.solid' in outlines else outlines[n_] for n_ in gorder})
         fb.setupHorizontalMetrics({n_: widths[n_] for n_ in gorder})
         fb.setupHorizontalHeader(ascent=1000, descent=-200)
         fam = a.family + (' Color' if color else '')
@@ -205,7 +221,7 @@ def main():
         fb.setupPost()
         if color:
             fb.font['COLR'] = buildCOLR({n_: layers[n_] for n_ in layers})
-            fb.font['CPAL'] = buildCPAL([[tuple(v / 255 for v in c) + (1.0,) for c in colours]])
+            fb.font['CPAL'] = buildCPAL([[tuple(v / 255 for v in c) + (1.0,) for c in colours + [tuple(int(v) for v in bg)]]])
         path = os.path.join(a.out, f'{file}-Color.ttf' if color else f'{file}.ttf')
         fb.save(path)
         f = TTFont(path); f.flavor = 'woff2'; f.save(path[:-4] + '.woff2')
@@ -226,7 +242,7 @@ def main():
     lines = []
     for c, px_, py_ in placed:
         g = glyphs[c]; h_, w_ = g['mask'].shape
-        rgba = np.zeros((h_, w_, 4), np.uint8); rgba[..., :3] = g['rgb']; rgba[..., 3] = g['mask'] * 255
+        rgba = np.zeros((h_, w_, 4), np.uint8); rgba[..., :3] = g['rgb']; rgba[..., 3] = (g['mask'] | enclosed(g['mask'])) * 255
         atlas.paste(Image.fromarray(rgba, 'RGBA'), (px_, py_))
         lines.append(f'char id={ord(c)} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
                      f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
