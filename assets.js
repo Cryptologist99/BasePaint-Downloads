@@ -30,6 +30,7 @@ window.ASSETS = [
     artists: 61,
     preview: "fonts/1134/preview.png",
     tryFont: "fonts/1134/BasePaintEggplant-Color.woff2",
+    tryFontMono: "fonts/1134/BasePaintEggplant.woff2",
     tip: "84 characters: A\u2013Z, a\u2013z, 0\u20139 and common punctuation. The colour font works in browsers, Word, PowerPoint, Photoshop 2025+, Affinity, Sketch and most Mac apps (not Figma yet); the one-colour version works everywhere. Pixels stay sharp at 25, 50, 75 or 100px. The bitmap font is for game engines like Godot, Phaser and L\u00d6VE.",
     files: [
       { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/1134/basepaint-eggplant-font.zip", width: 0, height: 0, bytes: 54178, kind: "ZIP" },

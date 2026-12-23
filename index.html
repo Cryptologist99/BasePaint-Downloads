@@ -173,6 +173,10 @@
     .detail .frame { border: 2px solid #555; }
     .frame.wide { aspect-ratio: 16 / 9; }
     .frame.square { aspect-ratio: 1 / 1; }
+    #try-mode { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    #try-mode button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid #3a4a63; background: #1E2735; color: #ccc; cursor: pointer; }
+    #try-mode button[aria-pressed="true"] { background: #fde047; color: #1E2735; border-color: #fde047; font-weight: bold; }
+    #try-color { width: 34px; height: 30px; padding: 0; border: 1px solid #3a4a63; border-radius: 6px; background: none; cursor: pointer; }
     #try-input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; background: #1E2735; color: #fff; border: 1px solid #3a4a63; border-radius: 6px; }
     #try-out { margin-top: 10px; padding: 12px; background: #25213a; border-radius: 6px; font-size: 50px; line-height: 1.2; overflow-wrap: anywhere; -webkit-font-smoothing: none; min-height: 60px; }
     .grid.square { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
@@ -276,6 +280,11 @@
             <div class="downloads" id="detail-downloads"></div>
             <div id="try" hidden>
                 <div class="label">Try it</div>
+                <div id="try-mode" role="group" aria-label="Font version">
+                    <button type="button" data-mode="color" aria-pressed="true">Colour</button>
+                    <button type="button" data-mode="mono" aria-pressed="false">One colour</button>
+                    <input id="try-color" type="color" value="#fde047" aria-label="Text colour" hidden>
+                </div>
                 <input id="try-input" type="text" value="Hello, eggplants!" maxlength="60" aria-label="Type to try the font">
                 <div id="try-out"></div>
             </div>
@@ -369,13 +378,24 @@
         const tryBox = document.getElementById('try');
         tryBox.hidden = !a.tryFont;
         if (a.tryFont) {
-            const fam = 'try-' + a.id;
-            if (![...document.fonts].some(f => f.family === fam)) {
-                const ff = new FontFace(fam, `url(${a.tryFont})`);
-                ff.load().then(f => document.fonts.add(f)).catch(() => { tryBox.hidden = true; });
-            }
+            const fams = { color: 'try-' + a.id, mono: 'try-mono-' + a.id };
+            const load = (fam, url) => {
+                if (!url || [...document.fonts].some(f => f.family === fam)) return;
+                new FontFace(fam, `url(${url})`).load().then(f => document.fonts.add(f)).catch(() => {});
+            };
+            load(fams.color, a.tryFont); load(fams.mono, a.tryFontMono);
             const out = document.getElementById('try-out'), inp = document.getElementById('try-input');
-            out.style.fontFamily = `"${fam}", monospace`;
+            const pick = document.getElementById('try-color'), modeBox = document.getElementById('try-mode');
+            modeBox.hidden = !a.tryFontMono;
+            const setMode = (mode) => {
+                modeBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+                pick.hidden = mode !== 'mono';
+                out.style.fontFamily = `"${fams[mode]}", monospace`;
+                out.style.color = mode === 'mono' ? pick.value : '';
+            };
+            modeBox.querySelectorAll('button').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+            pick.oninput = () => { out.style.color = pick.value; };
+            setMode('color');
             const sync = () => { out.textContent = inp.value || ' '; };
             inp.oninput = sync; sync();
         }
