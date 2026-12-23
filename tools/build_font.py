@@ -131,31 +131,97 @@ def glyph_from(mask, dx, dy):
     return pen.glyph()
 
 
+def slice_components(img, ink, rows_spec, min_piece=40, descend=4):
+    """Letters painted freely (no grid): every connected shape of min_piece+ pixels is a letter or part
+    of one. Shapes are grouped into rows by height, read left to right, and matched to rows_spec
+    (e.g. ["ABC", "DEFGHI"]). Smaller pieces (splatters, dots) join the nearest letter. A letter whose
+    bottom sits more than `descend` px below its row's typical bottom keeps that drop as a descender."""
+    from scipy.ndimage import label, find_objects, distance_transform_edt
+    lab, n = label(ink, structure=np.ones((3, 3), bool))
+    sizes = np.bincount(lab.ravel())
+    objs = find_objects(lab)
+    big = [i + 1 for i in range(n) if sizes[i + 1] >= min_piece]
+    # rows: sort by vertical centre, split where the next shape starts below the current row's middle
+    centre = {i: ((objs[i - 1][0].start + objs[i - 1][0].stop) / 2) for i in big}
+    rows, cur = [], []
+    for i in sorted(big, key=lambda i: centre[i]):
+        if cur and objs[i - 1][0].start > np.mean([centre[j] for j in cur]):
+            rows.append(cur); cur = []
+        cur.append(i)
+    rows.append(cur)
+    # a row may hold one shape more than letters: a detached part of a letter (merged below)
+    owner = {}
+    for r, spec in zip(rows, rows_spec):
+        r.sort(key=lambda i: objs[i - 1][1].start)
+        while len(r) > len(spec):
+            k = min(r, key=lambda i: sizes[i])
+            r.remove(k)
+        for i, ch in zip(r, spec):
+            owner[i] = ch
+    assert len(rows) == len(rows_spec) and all(len(r) == len(s_) for r, s_ in zip(rows, rows_spec)), \
+        ([len(r) for r in rows], [len(s_) for s_ in rows_spec])
+    # every other piece joins the letter it is nearest to
+    dist_to = {}
+    for i, ch in owner.items():
+        dist_to[i] = distance_transform_edt(lab != i)
+    member = np.zeros(lab.shape, '<U1')
+    for i in range(1, n + 1):
+        if i in owner:
+            member[lab == i] = owner[i]; continue
+        ys, xs = np.nonzero(lab == i)
+        best = min(owner, key=lambda j: dist_to[j][ys, xs].min())
+        member[lab == i] = owner[best]
+    glyphs = {}
+    for r, spec in zip(rows, rows_spec):
+        bottoms = {}
+        for ch in spec:
+            ys, xs = np.nonzero(member == ch)
+            bottoms[ch] = (ys.min(), ys.max(), xs.min(), xs.max())
+        row_base = int(np.median([b for (_, b, _, _) in bottoms.values()]))
+        for ch in spec:
+            t, b, l, rr = bottoms[ch]
+            m = member[t:b + 1, l:rr + 1] == ch
+            rgb = img[t:b + 1, l:rr + 1].copy()
+            base = row_base - b if b - row_base > descend else 0
+            glyphs[ch] = dict(rgb=rgb, mask=m, base=int(base))
+    return glyphs
+
+
 def main():
+    global PX, GAP, SPACE
     ap = argparse.ArgumentParser()
     ap.add_argument('canvas'); ap.add_argument('out')
     ap.add_argument('--day', type=int, required=True)
     ap.add_argument('--family', required=True)
     ap.add_argument('--artists', type=int)
     ap.add_argument('--holes', help='JSON of hole/fill marks per character (from the hole-marking page)')
+    ap.add_argument('--rows', help='letters painted without a grid: the characters row by row, e.g. ABC,DEFGHI')
+    ap.add_argument('--px', type=int, default=PX, help='font units per canvas pixel (UPM is 1000)')
+    ap.add_argument('--gap', type=int, default=GAP, help='px of space after each glyph')
+    ap.add_argument('--space', type=int, default=SPACE, help='px width of the space character')
+    ap.add_argument('--upper-for-lower', action='store_true', help='type lowercase letters as the capitals')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     import json
     marks = json.load(open(a.holes)) if a.holes else {}
     file = a.family.replace(' ', '')
+    PX, GAP, SPACE = a.px, a.gap, a.space
 
     img = np.array(Image.open(a.canvas).convert('RGB'))
     bg = img[0, 0]
     ink = np.any(img != bg, axis=2)
-    rows, cols = cells(img.shape[0], runs(ink.any(1))), cells(img.shape[1], runs(ink.any(0)))
-    assert len(rows) == len(GRID) and all(len(cols) == len(g) for g in GRID), (len(rows), len(cols))
 
     # paint colours, darkest (most common) first: it becomes the base layer
     cs, n = np.unique(img[ink].reshape(-1, 3), axis=0, return_counts=True)
     colours = [tuple(int(v) for v in cs[i]) for i in np.argsort(-n)]
 
     glyphs = {}   # ch -> dict(rgb=array h*w*3, mask, base=px above baseline of the bottom row)
-    for ri, (y0, y1) in enumerate(rows):
+    if a.rows:
+        glyphs = slice_components(img, ink, a.rows.split(','))
+    rows, cols = cells(img.shape[0], runs(ink.any(1))), cells(img.shape[1], runs(ink.any(0)))
+    if not a.rows:
+        assert len(rows) == len(GRID) and all(len(cols) == len(g) for g in GRID), (len(rows), len(cols))
+    for ri, (y0, y1) in enumerate(rows if not a.rows else []):
         row_base = max(y0 + np.nonzero(ink[y0:y1, x0:x1].any(1))[0].max()
                        for x0, x1 in cols if ink[y0:y1, x0:x1].any())
         for ci, (x0, x1) in enumerate(cols):
@@ -175,12 +241,14 @@ def main():
             gh, gw = g['mask'].shape; x = (w - gw) // 2
             rgb[y:y + gh, x:x + gw] = g['rgb']; mask[y:y + gh, x:x + gw] = g['mask']
         return dict(rgb=rgb, mask=mask, base=0)
-    glyphs[':'] = stack('.', '.', 6)
-    glyphs[';'] = stack('.', ',', 3)
+    if '.' in glyphs and ':' not in glyphs:
+        glyphs[':'] = stack('.', '.', 6)
+    if '.' in glyphs and ',' in glyphs and ';' not in glyphs:
+        glyphs[';'] = stack('.', ',', 3)
     # apostrophe: the top stroke of the double quote
     from scipy.ndimage import label
-    q = glyphs['"']; lab, n_parts = label(q['mask'])
-    if n_parts >= 2:
+    q = glyphs.get('"'); lab, n_parts = label(q['mask']) if q else (None, 0)
+    if n_parts >= 2 and "'" not in glyphs:
         top = lab[np.nonzero(lab)[0].min()][np.nonzero(lab[np.nonzero(lab)[0].min()])[0][0]]
         ys, xs = np.nonzero(lab == top)
         sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
@@ -220,6 +288,14 @@ def main():
             layer_names.append(ln); layers[n_].append((ln, k))
 
     cmap = {ord(' '): 'space', **{ord(c): gname(c) for c in order}}
+    if a.upper_for_lower:
+        cmap.update({ord(c.lower()): gname(c) for c in order if c.isupper() and c.lower() not in glyphs})
+    top_px = max(g['mask'].shape[0] + g['base'] for g in glyphs.values())
+    bottom_px = min(min(g['base'] for g in glyphs.values()), 0)
+    asc = top_px * PX + PX
+    desc_u = min(bottom_px * PX - PX, -(asc // 5))   # room below the baseline, at least a fifth of the ascent
+    caps = [g['mask'].shape[0] for c_, g in glyphs.items() if c_.isupper()]
+    cap_h = int(np.median(caps)) if caps else top_px
     desc = (f'Painted by {a.artists} artists on BasePaint Day {a.day}. ' if a.artists else f'Painted on BasePaint Day {a.day}. ') + \
         'CC0 1.0: no rights reserved.'
 
@@ -239,15 +315,17 @@ def main():
                 gl.recalcBounds(glyf)
             metrics[n_] = (widths[n_][0], gl.xMin if gl.numberOfContours else 0)
         fb.setupHorizontalMetrics(metrics)
-        fb.setupHorizontalHeader(ascent=1000, descent=-200)
+        fb.setupHorizontalHeader(ascent=asc, descent=desc_u)
         fam = a.family + (' Color' if color else '')
         fb.setupNameTable({'familyName': fam, 'styleName': 'Regular', 'uniqueFontIdentifier': f'{file}-{style}',
                            'fullName': fam, 'psName': f'{file}-{style}', 'version': 'Version 1.000',
                            'description': desc, 'licenseDescription': 'CC0 1.0 Universal (public domain dedication)',
                            'licenseInfoURL': 'https://creativecommons.org/publicdomain/zero/1.0/',
                            'vendorURL': f'https://basepaint.xyz/canvas/{a.day}'})
-        fb.setupOS2(sTypoAscender=1000, sTypoDescender=-200, sTypoLineGap=0, usWinAscent=1000, usWinDescent=200,
-                    sxHeight=16 * PX, sCapHeight=22 * PX, achVendID='BPNT', fsType=0)
+        lows = [g['mask'].shape[0] for c_, g in glyphs.items() if c_ in 'acemnorsuvwxz']
+        fb.setupOS2(sTypoAscender=asc, sTypoDescender=desc_u, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc_u,
+                    sxHeight=(int(np.median(lows)) if lows else cap_h) * PX, sCapHeight=cap_h * PX,
+                    achVendID='BPNT', fsType=0)
         fb.setupPost()
         if color:
             fb.font['COLR'] = buildCOLR({n_: layers[n_] for n_ in layers})
@@ -259,8 +337,18 @@ def main():
     ttf_color, ttf = build(True), build(False)
 
     # BMFont bitmap font: glyphs packed in rows with 1px padding, transparent background
-    line_h, base_px = 30, 25
-    pad, sheet_w = 1, 256
+    base_px = asc // PX
+    line_h = (asc - desc_u) // PX        # same line spacing as the outline fonts
+    pad = 1
+    sheet_w = 256 if max(g['mask'].shape[1] for g in glyphs.values()) < 200 else 512
+    while True:   # pick the narrowest power-of-two width whose packing is roughly square
+        x = y = pad; row_h = 0
+        for c in order:
+            h_, w_ = glyphs[c]['mask'].shape
+            if x + w_ + pad > sheet_w: x = pad; y += row_h + pad; row_h = 0
+            x += w_ + pad; row_h = max(row_h, h_)
+        if y + row_h + pad <= sheet_w * 1.2 or sheet_w >= 2048: break
+        sheet_w *= 2
     x = y = pad; row_h = 0; placed = []
     for c in order:
         g = glyphs[c]; h_, w_ = g['mask'].shape
@@ -276,6 +364,12 @@ def main():
         atlas.paste(Image.fromarray(rgba, 'RGBA'), (px_, py_))
         lines.append(f'char id={ord(c)} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
                      f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
+    if a.upper_for_lower:
+        for c, px_, py_ in placed:
+            if c.isupper() and c.lower() not in glyphs:
+                g = glyphs[c]; h_, w_ = g['mask'].shape
+                lines.append(f'char id={ord(c.lower())} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
+                             f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
     lines.insert(0, f'char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance={SPACE} page=0 chnl=15')
     atlas.save(os.path.join(a.out, f'{file}-bitmap.png'))
     with open(os.path.join(a.out, f'{file}-bitmap.fnt'), 'w') as f:
