@@ -230,7 +230,15 @@ def main():
         fb.setupGlyphOrder(gorder)
         fb.setupCharacterMap(cmap)
         fb.setupGlyf({n_: outlines[n_ + '.solid'] if color and n_ + '.solid' in outlines else outlines[n_] for n_ in gorder})
-        fb.setupHorizontalMetrics({n_: widths[n_] for n_ in gorder})
+        # each glyph's left side bearing must equal its own xMin, or renderers shift it sideways
+        glyf = fb.font['glyf']
+        metrics = {}
+        for n_ in gorder:
+            gl = glyf[n_]
+            if gl.numberOfContours:
+                gl.recalcBounds(glyf)
+            metrics[n_] = (widths[n_][0], gl.xMin if gl.numberOfContours else 0)
+        fb.setupHorizontalMetrics(metrics)
         fb.setupHorizontalHeader(ascent=1000, descent=-200)
         fam = a.family + (' Color' if color else '')
         fb.setupNameTable({'familyName': fam, 'styleName': 'Regular', 'uniqueFontIdentifier': f'{file}-{style}',
