@@ -10,7 +10,8 @@ rows and columns), then sat on a common baseline.
 
 Outputs (named after the family, spaces removed):
   NAME-Color.ttf / .woff2   colour font (COLR/CPAL), one layer per paint colour; background-coloured
-                            pixels a letter fully encloses are painted solid, so it looks right on any background
+                            pixels a letter encloses are painted solid unless marked as holes (--holes), so it looks
+                            right on any background
   NAME.ttf / .woff2         one-colour font (the glyph silhouettes)
   NAME-bitmap.png + .fnt    BMFont bitmap font for game engines (full colour, 1x)
   specimen.png              a sample sheet
@@ -101,6 +102,21 @@ def enclosed(mask):
     return (lab != lab[0, 0])[1:-1, 1:-1] & ~mask
 
 
+def body_fill(mask, mark):
+    """Pixels to paint solid: enclosed spots that are not marked as holes, plus pixels filled by hand.
+    mark = {"holes": [region ids], "fills": [pixel indices]}, as saved by the hole-marking page
+    (regions are numbered by scipy.ndimage.label on the enclosed mask, pixels row by row)."""
+    from scipy.ndimage import label
+    enc = enclosed(mask)
+    reg, _ = label(enc)
+    out = enc & ~np.isin(reg, (mark or {}).get('holes', []))
+    flat = out.ravel()
+    for i in (mark or {}).get('fills', []):
+        if 0 <= i < flat.size and not mask.ravel()[i]:
+            flat[i] = True
+    return flat.reshape(mask.shape)
+
+
 def glyph_from(mask, dx, dy):
     pen = TTGlyphPen(None)
     for loop in contours(mask):
@@ -117,8 +133,11 @@ def main():
     ap.add_argument('--day', type=int, required=True)
     ap.add_argument('--family', required=True)
     ap.add_argument('--artists', type=int)
+    ap.add_argument('--holes', help='JSON of hole/fill marks per character (from the hole-marking page)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    import json
+    marks = json.load(open(a.holes)) if a.holes else {}
     file = a.family.replace(' ', '')
 
     img = np.array(Image.open(a.canvas).convert('RGB'))
@@ -180,11 +199,10 @@ def main():
         g, n_ = glyphs[c], gname(c)
         dx, dy = 1, g['base']
         outlines[n_] = glyph_from(g['mask'], dx, dy)
-        outlines[n_ + '.solid'] = glyph_from(g['mask'] | enclosed(g['mask']), dx, dy)
+        outlines[n_ + '.solid'] = glyph_from(g['mask'] | body_fill(g['mask'], marks.get(c)), dx, dy)
         widths[n_] = ((g['mask'].shape[1] + GAP) * PX, dx * PX)
         layers[n_] = []
-        fill = enclosed(g['mask'])
-        solid = g['mask'] | fill
+        fill = body_fill(g['mask'], marks.get(c))
         if fill.any():
             ln = f'{n_}.bg'
             outlines[ln] = glyph_from(fill, dx, dy); widths[ln] = widths[n_]
@@ -242,7 +260,7 @@ def main():
     lines = []
     for c, px_, py_ in placed:
         g = glyphs[c]; h_, w_ = g['mask'].shape
-        rgba = np.zeros((h_, w_, 4), np.uint8); rgba[..., :3] = g['rgb']; rgba[..., 3] = (g['mask'] | enclosed(g['mask'])) * 255
+        rgba = np.zeros((h_, w_, 4), np.uint8); rgba[..., :3] = g['rgb']; rgba[..., 3] = (g['mask'] | body_fill(g['mask'], marks.get(c))) * 255
         atlas.paste(Image.fromarray(rgba, 'RGBA'), (px_, py_))
         lines.append(f'char id={ord(c)} x={px_} y={py_} width={w_} height={h_} xoffset=1 '
                      f'yoffset={base_px - h_ - g["base"]} xadvance={w_ + GAP} page=0 chnl=15')
