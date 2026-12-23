@@ -173,6 +173,8 @@
     .detail .frame { border: 2px solid #555; }
     .frame.wide { aspect-ratio: 16 / 9; }
     .frame.square { aspect-ratio: 1 / 1; }
+    #try-input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; background: #1E2735; color: #fff; border: 1px solid #3a4a63; border-radius: 6px; }
+    #try-out { margin-top: 10px; padding: 12px; background: #25213a; border-radius: 6px; font-size: 50px; line-height: 1.2; overflow-wrap: anywhere; -webkit-font-smoothing: none; min-height: 60px; }
     .grid.square { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
     .detail.square { grid-template-columns: minmax(0, 340px) 1fr; }
     .detail.square .frame { max-width: none; }
@@ -272,6 +274,11 @@
             <p class="detail-canvas" id="detail-canvas"></p>
             <div class="label">Download</div>
             <div class="downloads" id="detail-downloads"></div>
+            <div id="try" hidden>
+                <div class="label">Try it</div>
+                <input id="try-input" type="text" value="Hello, eggplants!" maxlength="60" aria-label="Type to try the font">
+                <div id="try-out"></div>
+            </div>
             <p class="note" id="detail-tip"></p>
         </div>
     </div>
@@ -291,7 +298,7 @@
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const kb = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
     const isWide = (t) => t === 'desktop-wallpaper';
-    const isSquare = (t) => t === 'game';
+    const isSquare = (t) => t === 'game' || t === 'font';
     const shape = (t) => isWide(t) ? 'wide' : isSquare(t) ? 'square' : '';
     const countOf = (t) => assets.filter(a => a.type === t).length;
 
@@ -324,7 +331,8 @@
         const bar = document.getElementById('gridbar');
         bar.hidden = false;
         document.getElementById('all').textContent = `Download all ${list.length}`;
-        document.querySelector('#gridbar .hint').textContent = isSquare(currentType) ? 'Click a tileset for all the formats: game engines, textures and separate tiles.' : 'Click a wallpaper for more download options.';
+        document.getElementById('all').hidden = list.length < 2;
+        document.querySelector('#gridbar .hint').textContent = currentType === 'font' ? 'Click a font to try it out and see all the formats.' : isSquare(currentType) ? 'Click a tileset for all the formats: game engines, textures and separate tiles.' : 'Click a wallpaper for more download options.';
         document.getElementById('all-padded').hidden = !list.some(a => a.files.some(f => /padded/i.test(f.path)));
         gridEl.innerHTML = list.map(a => `
             <div class="card">
@@ -355,9 +363,22 @@
         document.getElementById('detail-downloads').innerHTML = a.files.map(f => `
             <a class="download" href="${esc(f.path)}" download>
                 <span>${esc(f.label)}<small>${esc(f.note)}</small></span>
-                <span class="size">${f.kind === 'ZIP' ? 'ZIP' : f.width + '&times;' + f.height + ' PNG'} &middot; ${kb(f.bytes)}</span>
+                <span class="size">${f.kind ? f.kind : f.width + '&times;' + f.height + ' PNG'} &middot; ${kb(f.bytes)}</span>
             </a>`).join('');
         const isPhone = a.type === 'phone-wallpaper';
+        const tryBox = document.getElementById('try');
+        tryBox.hidden = !a.tryFont;
+        if (a.tryFont) {
+            const fam = 'try-' + a.id;
+            if (![...document.fonts].some(f => f.family === fam)) {
+                const ff = new FontFace(fam, `url(${a.tryFont})`);
+                ff.load().then(f => document.fonts.add(f)).catch(() => { tryBox.hidden = true; });
+            }
+            const out = document.getElementById('try-out'), inp = document.getElementById('try-input');
+            out.style.fontFamily = `"${fam}", monospace`;
+            const sync = () => { out.textContent = inp.value || ' '; };
+            inp.oninput = sync; sync();
+        }
         document.getElementById('detail-tip').textContent = a.tip ? a.tip : isPhone
             ? 'On iPhone: tap Download, then Share \u2192 Save Image, and set it from Photos. Phones trim the edges slightly to fit the screen.'
             : isWide(a.type)

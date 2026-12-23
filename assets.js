@@ -22,6 +22,23 @@ window.ASSET_TYPES = {
 
 window.ASSETS = [
   {
+    id: "1134-eggplant-font",
+    type: "font",
+    name: "BasePaint Eggplant",
+    day: 1134,
+    canvas: "Eggplant Comic Sans",
+    artists: 61,
+    preview: "fonts/1134/preview.png",
+    tryFont: "fonts/1134/BasePaintEggplant-Color.woff2",
+    tip: "84 characters: A\u2013Z, a\u2013z, 0\u20139 and common punctuation. The colour font works in browsers, Word, PowerPoint, Photoshop 2025+, Affinity, Sketch and most Mac apps (not Figma yet); the one-colour version works everywhere. Pixels stay sharp at 25, 50, 75 or 100px. The bitmap font is for game engines like Godot, Phaser and L\u00d6VE.",
+    files: [
+      { label: "Font files", note: "Colour + one-colour, TTF and web WOFF2 (zip)", path: "fonts/1134/basepaint-eggplant-font.zip", width: 0, height: 0, bytes: 54178, kind: "ZIP" },
+      { label: "Colour font", note: "TTF, full colour as painted", path: "fonts/1134/BasePaintEggplant-Color.ttf", width: 0, height: 0, bytes: 81416, kind: "TTF" },
+      { label: "One-colour font", note: "TTF, letter shapes only, works everywhere", path: "fonts/1134/BasePaintEggplant.ttf", width: 0, height: 0, bytes: 21964, kind: "TTF" },
+      { label: "Bitmap font for game engines", note: "BMFont .fnt + PNG (zip)", path: "fonts/1134/basepaint-eggplant-bitmap-font.zip", width: 0, height: 0, bytes: 19012, kind: "ZIP" }
+    ]
+  },
+  {
     id: "673-tiles",
     type: "game",
     name: "Tile Sampler",
