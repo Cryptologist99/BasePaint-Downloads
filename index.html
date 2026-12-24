@@ -50,6 +50,12 @@
     .site-header-link { color: #fde047; text-decoration: none; font-weight: bold; }
     .site-header-link:hover, .site-header-link[aria-current] { color: #ffffff; }
     .site-header-links { display: flex; align-items: center; gap: 16px; }
+    .site-header-brand { white-space: nowrap; }
+    @media (max-width: 520px) { .site-header-links .ext { display: none; } }
+    @media (max-width: 400px) {
+        .site-header { padding: 0 10px; font-size: 12px; }
+        .site-header-links { gap: 12px; }
+    }
 
     main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 60px; }
 
@@ -232,9 +238,16 @@
     @media (max-width: 640px) {
         h1 { font-size: 24px; }
         .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .detail { grid-template-columns: 1fr; }
-        .detail .frame { max-width: 220px; margin: 0 auto; }
+        .detail, .detail.square { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+        .detail .frame, .detail.square .frame { max-width: 200px; margin: 0 auto; }
         .detail.wide .frame { max-width: none; }
+        /* phones: title first, then the font tester, then the downloads */
+        .detail-info { display: flex; flex-direction: column; }
+        .detail-info > h2, .detail-info > .detail-canvas { order: -2; }
+        #try { order: -1; }
+        #try > .label { margin-top: 4px; }
+        #try-out { padding: 10px; }
+        .download { padding: 10px 12px; }
         .grid.wide { grid-template-columns: 1fr; }
     }
 </style>
@@ -246,7 +259,7 @@
         <a class="site-header-link" href="index.html" aria-current="page">Wallpapers</a>
         <a class="site-header-link" href="emoji.html">Emoji</a>
         <a class="site-header-link" href="about.html">About</a>
-        <a class="site-header-link" href="https://basepaint.xyz" target="_blank" rel="noopener">basepaint.xyz &#8599;</a>
+        <a class="site-header-link ext" href="https://basepaint.xyz" target="_blank" rel="noopener">basepaint.xyz &#8599;</a>
     </div>
 </header>
 

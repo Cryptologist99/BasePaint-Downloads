@@ -27,7 +27,12 @@
     .site-header-link { color: #fde047; text-decoration: none; font-weight: bold; }
     .site-header-link:hover, .site-header-link[aria-current] { color: #ffffff; }
     .site-header-links { display: flex; align-items: center; gap: 16px; }
+    .site-header-brand { white-space: nowrap; }
     @media (max-width: 520px) { .site-header-links .ext { display: none; } }
+    @media (max-width: 400px) {
+        .site-header { padding: 0 10px; font-size: 12px; }
+        .site-header-links { gap: 12px; }
+    }
 </style>
 <header class="site-header">
     <a class="site-header-brand" href="index.html">BasePaint Downloads</a>
